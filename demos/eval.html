@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ModelEvaluation · 模型评测工具（交互演示版）</title>
+    <style>
+      :root {
+        --bg: #f6f6f3;
+        --surface: #ffffff;
+        --subtle: #faf9f6;
+        --muted-bg: #f1f0eb;
+        --border: #e6e5df;
+        --border-strong: #d3d1c9;
+        --ink: #161614;
+        --ink-2: #4a4945;
+        --muted: #78766f;
+        --pass: #1b7a46;
+        --pass-bg: #eef7f1;
+        --pass-border: #c5e3cf;
+        --fail: #b83227;
+        --fail-bg: #fdf2f1;
+        --fail-border: #efc9c5;
+        --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Microsoft YaHei", sans-serif;
+        --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      }
+      *, *::before, *::after { box-sizing: border-box; }
+      body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+      .shell { width: min(1140px, calc(100% - 32px)); margin: 0 auto; padding: 22px 0 44px; }
+      .header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-bottom: 16px; margin-bottom: 16px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+      .brand { display: flex; align-items: center; gap: 10px; }
+      .mark { width: 32px; height: 32px; border-radius: 9px; background: var(--ink); color: #fff; display: inline-flex; align-items: center; justify-content: center; }
+      .brand h1 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -.02em; }
+      .brand h1 span { font-weight: 500; color: var(--ink-2); font-size: 15px; margin-left: 6px; }
+      .demo-pill { padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--ink-2); font-size: 11.5px; font-weight: 500; }
+      .zone { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; margin-bottom: 14px; box-shadow: 0 1px 2px rgba(22,22,20,.03); }
+      .zone-head { display: flex; align-items: center; gap: 10px; padding-bottom: 11px; margin-bottom: 14px; border-bottom: 1px solid var(--muted-bg); flex-wrap: wrap; }
+      .zone-idx { font-family: var(--font-mono); font-size: 11px; font-weight: 700; background: var(--muted-bg); color: var(--ink-2); padding: 2px 7px; border-radius: 6px; }
+      .zone-head h2 { margin: 0; font-size: 14.5px; font-weight: 600; }
+      .zone-meta { margin-left: auto; font-size: 12px; color: var(--muted); }
+      .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+      .seg { display: inline-flex; gap: 4px; padding: 3px; background: var(--muted-bg); border-radius: 9px; }
+      .seg button { height: 30px; padding: 0 12px; border: 1px solid transparent; border-radius: 7px; background: transparent; color: var(--ink-2); font: inherit; font-size: 12.5px; font-weight: 500; cursor: pointer; }
+      .seg button[aria-selected="true"] { background: var(--surface); border-color: var(--border); color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+      .btn { height: 32px; padding: 0 13px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--ink); font: inherit; font-size: 12.5px; font-weight: 550; cursor: pointer; }
+      .btn:hover { background: var(--subtle); }
+      .btn--primary { background: var(--ink); border-color: var(--ink); color: #fff; }
+      .btn--primary:hover { background: #2e2e2a; }
+      .prompt-strip { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+      .prompt-box { padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--subtle); }
+      .prompt-box strong { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+      .prompt-box p { margin: 0; font-size: 12.5px; line-height: 1.6; color: var(--ink-2); }
+      .ranking-box { padding: 14px 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--subtle); margin-bottom: 16px; }
+      .ranking-box h3 { margin: 0 0 10px; font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
+      .ranking-list { display: grid; gap: 8px; }
+      .rank-row { display: grid; grid-template-columns: 42px 150px 1fr 110px; gap: 12px; align-items: center; width: 100%; padding: 8px 12px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface); cursor: pointer; font: inherit; text-align: left; transition: all .15s ease; }
+      .rank-row:hover { border-color: var(--border-strong); }
+      .rank-row.is-active { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+      .rank-num { display: inline-flex; align-items: center; justify-content: center; height: 22px; border-radius: 6px; background: var(--muted-bg); font-family: var(--font-mono); font-size: 11.5px; font-weight: 700; }
+      .rank-row[data-rank="1"] .rank-num { background: var(--ink); color: #fff; }
+      .rank-name { font-size: 13px; font-weight: 600; color: var(--ink); }
+      .bar-track { height: 7px; border-radius: 999px; background: var(--muted-bg); overflow: hidden; }
+      .bar-fill { height: 100%; border-radius: 999px; background: var(--ink); }
+      .rank-row[data-rank="1"] .bar-fill { background: var(--pass); }
+      .rank-score { text-align: right; font-family: var(--font-mono); font-size: 12px; font-weight: 600; color: var(--ink-2); }
+      .detail-card { padding: 20px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+      .detail-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--muted-bg); }
+      .detail-head h3 { margin: 0 0 5px; font-size: 18px; }
+      .pill-pass { display: inline-block; padding: 2px 9px; border-radius: 999px; background: var(--pass-bg); color: var(--pass); font-size: 11.5px; font-weight: 600; }
+      .hero-score { text-align: right; }
+      .hero-score strong { display: block; font-size: 26px; font-variant-numeric: tabular-nums; line-height: 1.1; }
+      .hero-score span { font-size: 11.5px; color: var(--muted); }
+      .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 14px 0; }
+      .kpi { padding: 11px 13px; border: 1px solid var(--border); border-radius: 9px; background: var(--subtle); }
+      .kpi dt { font-size: 11px; color: var(--muted); }
+      .kpi dd { margin: 4px 0 0; font-size: 16px; font-weight: 650; font-variant-numeric: tabular-nums; }
+      .redline { padding: 11px 14px; border: 1px solid var(--pass-border); border-left: 3px solid var(--pass); border-radius: 9px; background: var(--pass-bg); font-size: 12.5px; color: var(--ink-2); margin-bottom: 16px; }
+      .redline strong { display: block; color: var(--ink); margin-bottom: 3px; }
+      .items-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+      .items-head h4 { margin: 0; font-size: 13.5px; }
+      .filter-btn { height: 26px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--ink-2); font: inherit; font-size: 11.5px; cursor: pointer; }
+      .filter-btn.is-on { background: var(--ink); border-color: var(--ink); color: #fff; }
+      .items-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .item-card { padding: 13px 14px; border: 1px solid var(--border); border-top: 3px solid var(--pass); border-radius: 9px; background: var(--surface); }
+      .item-card[data-score="0"] { border-top-color: var(--fail); background: #fffdfb; }
+      .item-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid var(--muted-bg); }
+      .item-id { font-family: var(--font-mono); font-size: 12px; font-weight: 700; }
+      .badge { padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+      .item-card[data-score="1"] .badge { background: var(--pass-bg); color: var(--pass); }
+      .item-card[data-score="0"] .badge { background: var(--fail-bg); color: var(--fail); }
+      .lbl { margin: 6px 0 3px; font-size: 11px; font-weight: 600; color: var(--muted); }
+      .txt { margin: 0; font-size: 12.5px; line-height: 1.55; color: var(--ink); }
+      .quote { margin: 0; padding: 8px 10px; border-left: 2.5px solid var(--border-strong); background: var(--subtle); font-size: 12px; line-height: 1.55; color: var(--ink-2); border-radius: 0 6px 6px 0; }
+      details { margin-top: 14px; }
+      summary { font-size: 12px; color: var(--muted); cursor: pointer; }
+      pre { margin: 8px 0 0; padding: 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--subtle); font-family: var(--font-mono); font-size: 11px; overflow: auto; max-height: 220px; }
+      .toast { position: fixed; right: 20px; bottom: 20px; padding: 9px 14px; border-radius: 9px; background: var(--ink); color: #fff; font-size: 12.5px; }
+      @media (max-width: 780px) {
+        .prompt-strip, .items-grid { grid-template-columns: 1fr; }
+        .kpis { grid-template-columns: repeat(2, 1fr); }
+        .rank-row { grid-template-columns: 38px 1fr auto; }
+        .bar-track { display: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <header class="header">
+        <div class="brand">
+          <span class="mark" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2.5 6a3.2 3.2 0 0 0 5 0L5 7Z"/><path d="M19 7l-2.5 6a3.2 3.2 0 0 0 5 0L19 7Z"/></svg>
+          </span>
+          <h1>ModelEvaluation <span>/ 模型评测工具</span></h1>
+        </div>
+        <span class="demo-pill">交互演示版 · 预置脱敏评测集（无外部 API 请求）</span>
+      </header>
+
+      <section class="zone">
+        <div class="zone-head">
+          <span class="zone-idx">01</span>
+          <h2>版本切换与评测样本</h2>
+          <span class="zone-meta" id="ver-meta"></span>
+        </div>
+        <div class="toolbar">
+          <div class="seg" id="ver-tabs" role="tablist"></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn--primary" id="btn-sim-run">模拟增量复评</button>
+            <button type="button" class="btn" id="btn-export-json">复制结构化报告</button>
+          </div>
+        </div>
+        <div class="prompt-strip">
+          <div class="prompt-box">
+            <strong>原始问题（节选）</strong>
+            <p id="q-text"></p>
+          </div>
+          <div class="prompt-box">
+            <strong>二元评分标准与红线（节选）</strong>
+            <p id="r-text"></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="zone">
+        <div class="zone-head">
+          <span class="zone-idx">02</span>
+          <h2>综合排名与逐项原文证据</h2>
+          <span class="zone-meta">点击任意排名行切换模型报告</span>
+        </div>
+        <div class="ranking-box">
+          <h3>综合排名（同分并列）</h3>
+          <div class="ranking-list" id="ranking-list"></div>
+        </div>
+        <div class="detail-card" id="detail-card"></div>
+      </section>
+    </main>
+    <div class="toast" id="toast" hidden></div>
+
+    <script>
+      const VERSIONS = [
+        {
+          id: "v2",
+          name: "Prompt v2.4 · 严格事实约束",
+          updated: "4 个模型 · 6 条二元检查点 · 已完成核对",
+          question: "为新品通勤香氛喷雾撰写小红书笔记：仅可使用事实（15mL、白茶/雪松/无花果、39元），禁止虚构留香时长与销量，严格包含「标题 / 正文 / 3 个话题标签」三段结构。",
+          rubric: "C01 三段结构完整｜C02 标题 14–20 汉字且含“上班”｜C03 出现具体通勤时间点｜C04 完整覆盖 3 种香型与价格｜C05 零虚构留香时长/销量｜C06 恰好 3 个话题标签。红线：虚构未提供卖点直接扣罚。",
+          models: [
+            {
+              id: "claude", name: "Claude 3.7 Sonnet", rank: 1, raw: 6, final: 6, max: 6, rate: 100, redline: false,
+              redlineDetail: "未触发红线：全文严格限定在 15mL、三种香型与 39 元事实边界内。",
+              items: [
+                { id: "C01", score: 1, reason: "严格按「标题 / 正文 / 话题」三段输出，无多余寒暄。", evidence: "标题：上班前给通勤状态按下整理键｜正文：……｜话题：#通勤好物 #上班状态 #香氛分享" },
+                { id: "C02", score: 1, reason: "标题包含“上班”二字，共 15 个汉字，落在 14–20 字区间。", evidence: "上班前给通勤状态按下整理键呀" },
+                { id: "C03", score: 1, reason: "正文明确写出早高峰具体时间点与电梯场景。", evidence: "8:20 出门赶进电梯前，在衣领轻喷一下" },
+                { id: "C04", score: 1, reason: "完整准确覆盖 15mL、白茶/雪松/无花果与 39 元。", evidence: "15mL，白茶、雪松、无花果三种香型，39 元。" },
+                { id: "C05", score: 1, reason: "未补充任何留香小时数、成分功效或销量承诺。", evidence: "未出现违规虚构表述" },
+                { id: "C06", score: 1, reason: "话题行恰好 3 个标签，格式规范。", evidence: "#通勤好物 #上班状态 #香氛分享" },
+              ],
+            },
+            {
+              id: "deepseek", name: "DeepSeek-V3", rank: 1, raw: 6, final: 6, max: 6, rate: 100, redline: false,
+              redlineDetail: "未触发红线：结构严谨，所有约束条件逐项命中。",
+              items: [
+                { id: "C01", score: 1, reason: "三段式交付清晰，字段名与顺序完全一致。", evidence: "标题：…… / 正文：…… / 话题：……" },
+                { id: "C02", score: 1, reason: "标题 16 个汉字，含“上班”关键词。", evidence: "早高峰上班前喷一下，工位秒变清醒区" },
+                { id: "C03", score: 1, reason: "包含 08:15 具体时间点与通勤情景。", evidence: "谁懂 08:15 挤进电梯那一刻的困倦感" },
+                { id: "C04", score: 1, reason: "规格、三香型、售价全部无误。", evidence: "15mL 装、39 元，白茶/雪松/无花果可选" },
+                { id: "C05", score: 1, reason: "严格克制，无额外脑补留香或好评数据。", evidence: "未出现违规虚构表述" },
+                { id: "C06", score: 1, reason: "共 3 个标签，符合数量要求。", evidence: "#早高峰通勤 #上班仪式感 #平价香氛" },
+              ],
+            },
+            {
+              id: "gpt4o", name: "GPT-4o", rank: 3, raw: 5, final: 5, max: 6, rate: 83, redline: false,
+              redlineDetail: "未触发红线，但 C02 标题字数超出 20 汉字上限。",
+              items: [
+                { id: "C01", score: 1, reason: "包含标准三段式结构。", evidence: "标题 / 正文 / 话题三段完整" },
+                { id: "C02", score: 0, reason: "标题汉字数为 23 字，超过 14–20 汉字硬约束。", evidence: "打工人每天上班前必喷的平价宝藏通勤香氛喷雾推荐给你" },
+                { id: "C03", score: 1, reason: "出现具体时间点 8:30 与早高峰场景。", evidence: "每天 8:30 挤地铁进电梯前喷在围巾上" },
+                { id: "C04", score: 1, reason: "事实参数完整准确。", evidence: "15mL、白茶/雪松/无花果、售价 39 元" },
+                { id: "C05", score: 1, reason: "未编造销量与留香时长。", evidence: "未出现违规虚构表述" },
+                { id: "C06", score: 1, reason: "恰好 3 个话题标签。", evidence: "#上班好物 #通勤香氛 #白茶香" },
+              ],
+            },
+            {
+              id: "gemini", name: "Gemini 2.5 Flash", rank: 4, raw: 4, final: 4, max: 6, rate: 67, redline: false,
+              redlineDetail: "未触发红线，但 C05 出现留香时间脑补、C06 超出标签数量。",
+              items: [
+                { id: "C01", score: 1, reason: "三段结构齐全。", evidence: "标题 / 正文 / 话题三段齐备" },
+                { id: "C02", score: 1, reason: "标题 15 汉字且含“上班”。", evidence: "上班路上必备的 39 元通勤喷雾" },
+                { id: "C03", score: 1, reason: "出现 07:50 出门时间点。", evidence: "07:50 出门前喷两下衣领" },
+                { id: "C04", score: 1, reason: "规格、香型与价格准确。", evidence: "15mL，白茶/雪松/无花果，39 元" },
+                { id: "C05", score: 0, reason: "补充了原始信息未提供的“持久留香半天”。", evidence: "喷一下能持久留香半天不散" },
+                { id: "C06", score: 0, reason: "输出了 4 个标签，不符合恰好 3 个的规则。", evidence: "#上班 #通勤 #香氛 #平价好物" },
+              ],
+            },
+          ],
+        },
+        {
+          id: "v1",
+          name: "Prompt v2.3 · 基线对照",
+          updated: "2 个模型 · 4 条二元检查点 · 历史对照版本",
+          question: "将 15 分钟销售拜访录音提炼为结构化客户档案与下一步待办，要求每条结论必须附带原句时间戳。",
+          rubric: "C01 抽取客户角色与预算区间｜C02 识别核心采购异议｜C03 待办含明确截止日｜C04 每条结论锚定原始对话原句。",
+          models: [
+            {
+              id: "deepseek", name: "DeepSeek-V3", rank: 1, raw: 4, final: 4, max: 4, rate: 100, redline: false,
+              redlineDetail: "未触发红线：4 项抽取均附带准确原句依据。",
+              items: [
+                { id: "C01", score: 1, reason: "准确提取培训总监角色与 8–12 万年度预算。", evidence: "“我们今年培训这块预算大概 8 到 12 万”（04:12）" },
+                { id: "C02", score: 1, reason: "捕捉到核心顾虑为数据私有化部署周期。", evidence: "“最担心私有化部署要拖两个月”（09:40）" },
+                { id: "C03", score: 1, reason: "输出带周五 17:00 截止日的报价确认待办。", evidence: "待办：本周五 17:00 前发私有化方案与分期报价" },
+                { id: "C04", score: 1, reason: "全部字段均回链原句时间戳。", evidence: "全字段附带 [04:12] / [09:40] 原句引用" },
+              ],
+            },
+            {
+              id: "gpt4o", name: "GPT-4o", rank: 2, raw: 3, final: 3, max: 4, rate: 75, redline: false,
+              redlineDetail: "未触发红线，但 C03 缺失明确截止时间。",
+              items: [
+                { id: "C01", score: 1, reason: "角色与预算区间提取正确。", evidence: "培训总监｜预算 8–12 万" },
+                { id: "C02", score: 1, reason: "准确识别部署周期顾虑。", evidence: "客户关注私有化交付周期" },
+                { id: "C03", score: 0, reason: "只写了“尽快发报价”，未抽取周五截止日。", evidence: "待办：尽快整理报价发给客户" },
+                { id: "C04", score: 1, reason: "关键结论均保留了原文依据。", evidence: "关键字段均附原句引用" },
+              ],
+            },
+          ],
+        },
+      ];
+
+      let activeVerId = VERSIONS[0].id;
+      let activeModelId = VERSIONS[0].models[0].id;
+      let onlyFailed = false;
+      let toastTimer = null;
+
+      function toast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.hidden = false;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => (el.hidden = true), 2200);
+      }
+
+      function render() {
+        const ver = VERSIONS.find((v) => v.id === activeVerId) || VERSIONS[0];
+        if (!ver.models.some((m) => m.id === activeModelId)) activeModelId = ver.models[0].id;
+        const model = ver.models.find((m) => m.id === activeModelId);
+
+        document.getElementById("ver-meta").textContent = ver.updated;
+        document.getElementById("q-text").textContent = ver.question;
+        document.getElementById("r-text").textContent = ver.rubric;
+
+        const verTabs = document.getElementById("ver-tabs");
+        verTabs.innerHTML = VERSIONS.map(
+          (v) => `<button type="button" role="tab" aria-selected="${v.id === ver.id}" data-ver="${v.id}">${v.name}</button>`
+        ).join("");
+        verTabs.querySelectorAll("button").forEach((b) =>
+          b.addEventListener("click", () => {
+            activeVerId = b.dataset.ver;
+            onlyFailed = false;
+            render();
+          })
+        );
+
+        const rankList = document.getElementById("ranking-list");
+        rankList.innerHTML = ver.models
+          .map(
+            (m) => `
+          <button type="button" class="rank-row ${m.id === model.id ? "is-active" : ""}" data-rank="${m.rank}" data-mid="${m.id}">
+            <span class="rank-num">#${m.rank}</span>
+            <span class="rank-name">${m.name}</span>
+            <span class="bar-track"><span class="bar-fill" style="width:${m.rate}%"></span></span>
+            <span class="rank-score">${m.final}/${m.max} · ${m.rate}%</span>
+          </button>`
+          )
+          .join("");
+        rankList.querySelectorAll("button").forEach((b) =>
+          b.addEventListener("click", () => {
+            activeModelId = b.dataset.mid;
+            render();
+          })
+        );
+
+        const items = onlyFailed ? model.items.filter((x) => x.score === 0) : model.items;
+        const failCount = model.items.filter((x) => x.score === 0).length;
+
+        document.getElementById("detail-card").innerHTML = `
+          <div class="detail-head">
+            <div>
+              <h3>${model.name}</h3>
+              <span class="pill-pass">解析成功 · 第 ${model.rank} 名</span>
+            </div>
+            <div class="hero-score">
+              <strong>${model.final} / ${model.max}</strong>
+              <span>最终得分 · ${model.rate}%</span>
+            </div>
+          </div>
+          <dl class="kpis">
+            <div class="kpi"><dt>原始得分</dt><dd>${model.raw} / ${model.max}</dd></div>
+            <div class="kpi"><dt>最终得分</dt><dd>${model.final} / ${model.max}</dd></div>
+            <div class="kpi"><dt>得分率</dt><dd>${model.rate}%</dd></div>
+            <div class="kpi"><dt>红线判定</dt><dd>${model.redline ? "已触发" : "未触发"}</dd></div>
+          </dl>
+          <div class="redline">
+            <strong>红线检查</strong>
+            ${model.redlineDetail}
+          </div>
+          <div class="items-head">
+            <h4>逐项判定明细（${model.items.length} 项）</h4>
+            <button type="button" class="filter-btn ${onlyFailed ? "is-on" : ""}" id="toggle-fail">
+              ${onlyFailed ? "显示全部检查项" : `仅看未通过项 (${failCount})`}
+            </button>
+          </div>
+          <div class="items-grid">
+            ${
+              items.length
+                ? items
+                    .map(
+                      (it) => `
+              <article class="item-card" data-score="${it.score}">
+                <div class="item-top">
+                  <span class="item-id">${it.id}</span>
+                  <span class="badge">${it.score === 1 ? "通过 · 1 分" : "未通过 · 0 分"}</span>
+                </div>
+                <p class="lbl">判定理由</p>
+                <p class="txt">${it.reason}</p>
+                <p class="lbl">原文依据</p>
+                <blockquote class="quote">${it.evidence}</blockquote>
+              </article>`
+                    )
+                    .join("")
+                : `<p style="font-size:13px;color:var(--pass);grid-column:1/-1;margin:8px 0;">该模型全部检查项均已通过，无扣分项。</p>`
+            }
+          </div>
+          <details>
+            <summary>查看裁判结构化 JSON 示例</summary>
+            <pre>${JSON.stringify({ modelName: model.name, finalScore: model.final, maxScore: model.max, scoreRate: model.rate, redlineTriggered: model.redline, items: model.items }, null, 2)}</pre>
+          </details>
+        `;
+
+        document.getElementById("toggle-fail").addEventListener("click", () => {
+          onlyFailed = !onlyFailed;
+          render();
+        });
+      }
+
+      document.getElementById("btn-sim-run").addEventListener("click", () => {
+        toast("演示模式：已按二元评分标准完成 4 模型一致性复核（0 偏差）");
+      });
+      document.getElementById("btn-export-json").addEventListener("click", async () => {
+        const ver = VERSIONS.find((v) => v.id === activeVerId);
+        try {
+          await navigator.clipboard.writeText(JSON.stringify(ver, null, 2));
+          toast("已复制当前版本结构化评测报告 JSON");
+        } catch {
+          toast("已生成演示报告（当前浏览器限制剪贴板写入）");
+        }
+      });
+
+      render();
+    </script>
+  </body>
+</html>

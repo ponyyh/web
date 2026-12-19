@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AutoIP · 短视频自动化流水线（交互演示版）</title>
+    <style>
+      :root {
+        --bg: #f6f6f3; --surface: #fff; --subtle: #faf9f6; --muted-bg: #f1f0eb;
+        --border: #e6e5df; --border-strong: #d3d1c9; --ink: #161614; --ink-2: #4a4945; --muted: #78766f;
+        --pass: #1b7a46; --pass-bg: #eef7f1; --pass-border: #c5e3cf;
+        --warn: #9a5d00; --warn-bg: #fef8eb; --warn-border: #ecd49d;
+        --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
+        --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      }
+      *, *::before, *::after { box-sizing: border-box; }
+      body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+      [hidden] { display: none !important; }
+      .shell { width: min(1140px, calc(100% - 32px)); margin: 0 auto; padding: 20px 0 44px; }
+      .header { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+      .brand { display: flex; align-items: center; gap: 10px; }
+      .mark { width: 32px; height: 32px; border-radius: 9px; background: var(--ink); color: #fff; display: inline-flex; align-items: center; justify-content: center; }
+      .brand h1 { margin: 0; font-size: 18px; letter-spacing: -.02em; }
+      .brand h1 span { font-size: 14.5px; font-weight: 500; color: var(--ink-2); margin-left: 6px; }
+      .pill { padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border-strong); background: var(--surface); font-size: 11.5px; color: var(--ink-2); }
+      .tabs { display: flex; gap: 5px; padding: 4px; border-radius: 10px; background: var(--muted-bg); margin-bottom: 16px; overflow-x: auto; }
+      .tabs button { flex: 1 0 auto; height: 34px; padding: 0 14px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--ink-2); font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; }
+      .tabs button[aria-selected="true"] { background: var(--surface); border-color: var(--border); color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+      .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; margin-bottom: 14px; }
+      .panel h2 { margin: 0 0 4px; font-size: 15px; }
+      .sub { margin: 0 0 14px; font-size: 12.5px; color: var(--muted); }
+      .flow-grid { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 7px; margin-bottom: 14px; }
+      .node { display: flex; flex-direction: column; gap: 4px; padding: 10px 8px; border: 1px solid var(--border); border-radius: 9px; background: var(--subtle); color: var(--ink); text-align: left; font: inherit; cursor: pointer; }
+      .node.human { border-style: dashed; border-color: var(--warn-border); background: var(--warn-bg); }
+      .node[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; border-style: solid; }
+      .node.human[aria-pressed="true"] { background: var(--warn); border-color: var(--warn); }
+      .node b { font-family: var(--font-mono); font-size: 11px; opacity: .75; }
+      .node strong { font-size: 12.5px; line-height: 1.25; }
+      .node small { font-size: 10.5px; opacity: .75; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+      .insp { display: grid; grid-template-columns: 1.1fr 1.9fr; gap: 14px; padding: 16px; border: 1px solid var(--border); border-radius: 11px; background: var(--subtle); }
+      .insp h3 { margin: 0 0 6px; font-size: 15px; }
+      .insp p { margin: 0; font-size: 12.5px; line-height: 1.6; color: var(--ink-2); }
+      .io-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; }
+      .io { padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+      .io dt { font-size: 11px; font-weight: 600; color: var(--muted); margin-bottom: 3px; }
+      .io dd { margin: 0; font-size: 12px; line-height: 1.5; color: var(--ink); }
+      .queue-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 11px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); margin-bottom: 14px; font-size: 12px; }
+      .sig { padding: 3px 9px; border-radius: 6px; font-family: var(--font-mono); font-weight: 600; }
+      .sig--action { background: var(--pass-bg); color: var(--pass); border: 1px solid var(--pass-border); }
+      .sig--notice { background: var(--warn-bg); color: var(--warn); border: 1px solid var(--warn-border); }
+      .sig--none { background: var(--muted-bg); color: var(--muted); }
+      table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+      th, td { padding: 10px; text-align: left; border-bottom: 1px solid var(--muted-bg); }
+      th { font-size: 11.5px; color: var(--muted); background: var(--subtle); }
+      .btn { height: 28px; padding: 0 10px; border-radius: 7px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--ink); font: inherit; font-size: 12px; font-weight: 550; cursor: pointer; }
+      .btn--dark { background: var(--ink); border-color: var(--ink); color: #fff; }
+      .slot-pre { margin: 12px 0 0; padding: 12px 14px; border-radius: 9px; background: #171715; color: #e9e8e2; font-family: var(--font-mono); font-size: 12px; line-height: 1.7; white-space: pre-wrap; }
+      .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+      .field { display: flex; flex-direction: column; gap: 5px; }
+      .field span { font-size: 11.5px; font-weight: 600; color: var(--ink-2); }
+      .field input { height: 34px; padding: 0 10px; border: 1px solid var(--border-strong); border-radius: 8px; font: inherit; font-size: 12.5px; }
+      @media (max-width: 900px) { .flow-grid { grid-template-columns: repeat(3, 1fr); } .insp, .io-grid, .form-grid { grid-template-columns: 1fr; } }
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <header class="header">
+        <div class="brand">
+          <span class="mark" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+          </span>
+          <h1>AutoIP <span>/ 短视频自动化流水线</span></h1>
+        </div>
+        <span class="pill">交互演示版 · 纯前端状态机模拟（不含私密脚本与密钥）</span>
+      </header>
+
+      <nav class="tabs" role="tablist">
+        <button type="button" data-tab="flow" aria-selected="true">01 · 9 节点流水线图谱</button>
+        <button type="button" data-tab="pools" aria-selected="false">02 · 三池状态机与排期联动</button>
+        <button type="button" data-tab="cover" aria-selected="false">03 · 封面 Prompt 拼接演示</button>
+      </nav>
+
+      <section data-pane="flow">
+        <div class="panel">
+          <h2>端到端流水线图谱（点击任意节点查看边界与铁律）</h2>
+          <p class="sub">7 个独立 Skill 互不直接调用，仅通过三池状态交接；关键对外环节强制由人工拍板。</p>
+          <div class="flow-grid" id="flow-grid"></div>
+          <div class="insp" id="node-insp"></div>
+        </div>
+      </section>
+
+      <section data-pane="pools" hidden>
+        <div class="queue-bar" id="queue-bar"></div>
+        <div class="panel">
+          <h2>② 候选切片池 & ③ 发布池联动演示</h2>
+          <p class="sub">点击右侧操作按钮，实时观察队列信号与 `10:00 / 12:00` 定时排期算法联动（规则：≥2h 提前量、绝不点立即发布）。</p>
+          <table>
+            <thead><tr><th>切片 ID</th><th>主题与钩子</th><th>目标平台</th><th>当前状态</th><th>人工操作</th></tr></thead>
+            <tbody id="pool-tbody"></tbody>
+          </table>
+          <pre class="slot-pre" id="slot-pre"></pre>
+        </div>
+      </section>
+
+      <section data-pane="cover" hidden>
+        <div class="panel">
+          <h2>封面生图 Prompt 变量拼接演示</h2>
+          <p class="sub">修改变量实时生成标准化多比例封面指令（3:4 竖版 / 4:3 横版 / 16:9 B站横版）。</p>
+          <div class="form-grid">
+            <label class="field"><span>主标题（LINE1）</span><input id="c-l1" value="AI 产品经理" /></label>
+            <label class="field"><span>副标题（LINE2）</span><input id="c-l2" value="别只拼功能清单" /></label>
+            <label class="field"><span>高亮关键词（KEY）</span><input id="c-k" value="Eval 闭环" /></label>
+            <label class="field"><span>视觉道具（PROP）</span><input id="c-p" value="半透明玻璃质感评测雷达图卡片" /></label>
+          </div>
+          <pre class="slot-pre" id="cover-out"></pre>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const NODES = [
+        { id: "n0", step: "⓪", t: "整理文件", tag: "收课", human: false, sum: "扫描指定日期录屏并无损归档，跳过录制中与跨天文件。", inp: "原始录制 .mkv", out: "按日期归档 + 无损转封装 .mp4", st: "纯本地整理，不写三池", rule: "绝不删除原始录屏；转封装校验通过后才移动。" },
+        { id: "n1", step: "①", t: "课程复盘", tag: "收课", human: false, sum: "本地转写逐字稿，生成课程复盘并提取 5–10 条高密度候选切片。", inp: "转录 .mp4 + 选题标准", out: "复盘报告 + 候选切片清单", st: "写入 ① 复盘池 & ② 候选池（状态=候选）", rule: "切片 ID 生成后永不改变，贯穿全链路。" },
+        { id: "h1", step: "👤", t: "人工选片", tag: "卡点 1", human: true, sum: "第一处人工审美介入点：勾选要剪的候选切片改为「待剪」。", inp: "② 候选池中状态=候选的行", out: "状态改「待剪」或「放弃」", st: "② 候选 → 待剪", rule: "未改待剪不消耗任何剪辑与生成成本。" },
+        { id: "n2", step: "②", t: "自动剪辑", tag: "出片", human: false, sum: "按待剪清单去气口、加统一字幕与金句包装，导出 9:16 竖屏成片。", inp: "② 待剪行 + 视觉包装模板", out: "成片 .mp4 + 字幕 .srt", st: "② 待剪 → 已剪辑", rule: "单条失败标「需人工」并跳过，不阻塞其余。" },
+        { id: "n3a", step: "③a", t: "标题文案", tag: "出片", human: false, sum: "基于成片文稿，为 4 大平台各生成 A/B/C 三版候选标题与简介标签。", inp: "成片 .srt + 四平台文案规范", out: "4 平台草稿 + 封面字候选", st: "写入 ③ 发布池（状态=草稿）", rule: "按平台调性一鱼四吃，记录规范版本供归因。" },
+        { id: "n3b", step: "③b", t: "封面设计", tag: "出片", human: false, sum: "抽取正脸参考帧并按 3:4 / 4:3 / 16:9 生成统一视觉封面。", inp: "参考帧 + 封面 Prompt 模板", out: "6 张多比例封面图", st: "挂载至 ③ 发布池对应平台行", rule: "竖版定基调，横版延展，保持主页统一。" },
+        { id: "h2", step: "👤", t: "审稿授权", tag: "卡点 2", human: true, sum: "唯一对外授权阀门：选定标题与封面，改为「待发布」即授权定时。", inp: "③ 发布池草稿", out: "状态改为「待发布」", st: "③ 草稿 → 待发布", rule: "未获人工授权绝不对外上传任何内容。" },
+        { id: "n4", step: "④", t: "定时发布", tag: "发布", human: false, sum: "自动计算 10:00 / 12:00 空位并驱动浏览器填表提交定时任务。", inp: "③ 待发布行 + 排期结果", out: "4 平台定时发布回执", st: "③ 待发布 → 已定时", rule: "铁律：只走定时发布，绝不点立即发布。" },
+        { id: "n5", step: "⑤", t: "数据监测", tag: "数据", human: false, sum: "只读采集 24h / 72h 完播与互动数据，提出选题与文案标准迭代提案。", inp: "已发布作品链接", out: "数据回填 + 规范修改提案", st: "③ 已定时 → 已发布", rule: "≥5 条视频规律一致且经人工同意才改标准。" },
+      ];
+
+      let activeNode = "n0";
+      const rows = [
+        { id: "20261219-01", title: "AI 产品经理为什么不能只做功能堆砌？", platform: "抖音", status: "候选" },
+        { id: "20261219-02", title: "从项目负责转向 AI PM：如何建立 Eval 闭环", platform: "小红书", status: "草稿" },
+        { id: "20261219-03", title: "为什么 0/1 二元评分比 5 分制更适合模型裁判", platform: "B站", status: "待发布" },
+        { id: "20261218-04", title: "Prompt / Workflow / Agent 选型边界拆解", platform: "视频号", status: "已定时" },
+      ];
+
+      function renderFlow() {
+        const grid = document.getElementById("flow-grid");
+        grid.innerHTML = NODES.map(
+          (n) => `<button type="button" class="node ${n.human ? "human" : ""}" data-id="${n.id}" aria-pressed="${n.id === activeNode}"><b>${n.step}</b><strong>${n.t}</strong><small>${n.tag}</small></button>`
+        ).join("");
+        grid.querySelectorAll("button").forEach((b) =>
+          b.addEventListener("click", () => { activeNode = b.dataset.id; renderFlow(); })
+        );
+        const cur = NODES.find((n) => n.id === activeNode);
+        document.getElementById("node-insp").innerHTML = `
+          <div><h3>${cur.step} ${cur.t}</h3><p>${cur.sum}</p></div>
+          <dl class="io-grid">
+            <div class="io"><dt>输入 / 就绪条件</dt><dd>${cur.inp}</dd></div>
+            <div class="io"><dt>产物 / 输出</dt><dd>${cur.out}</dd></div>
+            <div class="io"><dt>三池状态交接</dt><dd>${cur.st}</dd></div>
+            <div class="io"><dt>风控与执行铁律</dt><dd>${cur.rule}</dd></div>
+          </dl>`;
+      }
+
+      function renderPools() {
+        const waitClip = rows.filter((r) => r.status === "待剪").length;
+        const waitPub = rows.filter((r) => r.status === "待发布");
+        const draft = rows.filter((r) => r.status === "草稿").length;
+        const sigs = [];
+        if (waitClip) sigs.push(`<span class="sig sig--action">ACTION 出片（待剪 ${waitClip} 条）</span>`);
+        if (waitPub.length) sigs.push(`<span class="sig sig--action">ACTION 发布（待发布 ${waitPub.length} 条）</span>`);
+        if (draft) sigs.push(`<span class="sig sig--notice">NOTICE 审稿（草稿 ${draft} 条待确认）</span>`);
+        if (!sigs.length) sigs.push(`<span class="sig sig--none">NONE 当前无待执行任务</span>`);
+        document.getElementById("queue-bar").innerHTML = `<strong>实时队列信号：</strong> ${sigs.join("")}`;
+
+        const nextMap = { "候选": ["待剪", "选为待剪"], "待剪": ["草稿", "模拟出片生成草稿"], "草稿": ["待发布", "人工授权待发布"], "待发布": ["已定时", "确认定时排期"], "已定时": ["候选", "重置演示"] };
+        const tb = document.getElementById("pool-tbody");
+        tb.innerHTML = rows
+          .map((r, i) => {
+            const [ns, label] = nextMap[r.status];
+            return `<tr><td style="font-family:var(--font-mono);font-weight:600;">${r.id}</td><td>${r.title}</td><td>${r.platform}</td><td><strong>${r.status}</strong></td><td><button type="button" class="btn ${r.status === "草稿" || r.status === "候选" ? "btn--dark" : ""}" data-idx="${i}" data-next="${ns}">${label}</button></td></tr>`;
+          })
+          .join("");
+        tb.querySelectorAll("button").forEach((b) =>
+          b.addEventListener("click", () => { rows[Number(b.dataset.idx)].status = b.dataset.next; renderPools(); })
+        );
+
+        const now = new Date();
+        const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+        const pad = (n) => String(n).padStart(2, "0");
+        const dayStr = `${tomorrow.getFullYear()}-${pad(tomorrow.getMonth() + 1)}-${pad(tomorrow.getDate())}`;
+        const slots = ["10:00", "12:00"];
+        const lines = waitPub.length
+          ? waitPub.map((r, idx) => `SLOT ${r.platform.padEnd(3, " ")} ${r.id}  ${dayStr} ${slots[idx % 2]}  排定（≥2h 合法定时空位）`)
+          : ["NONE — 将任意草稿点击「人工授权待发布」即可实时看到排期分配结果。"];
+        document.getElementById("slot-pre").textContent = `# plan_slots 排期试算输出\n` + lines.join("\n");
+      }
+
+      function renderCover() {
+        const l1 = document.getElementById("c-l1").value || "主标题";
+        const l2 = document.getElementById("c-l2").value || "副标题";
+        const k = document.getElementById("c-k").value || "关键词";
+        const p = document.getElementById("c-p").value || "画面道具";
+        document.getElementById("cover-out").textContent =
+`[多比例封面生成指令 · 演示模板]
+输出比例：竖版 3:4 (1080×1440) → 横版 4:3 (1440×1080) → 横版 16:9 (1920×1080)
+构图原则：人物占画面 55%，文字区留白清晰，横版以竖版视觉基调延展
+主标题（LINE1）：${l1}
+副标题（LINE2）：${l2}
+视觉高亮词（KEY）：${k}
+辅助道具（PROP）：${p}`;
+      }
+
+      document.querySelectorAll("[data-tab]").forEach((b) =>
+        b.addEventListener("click", () => {
+          document.querySelectorAll("[data-tab]").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
+          document.querySelectorAll("[data-pane]").forEach((p) => (p.hidden = p.dataset.pane !== b.dataset.tab));
+        })
+      );
+      ["#c-l1", "#c-l2", "#c-k", "#c-p"].forEach((s) => document.querySelector(s).addEventListener("input", renderCover));
+
+      renderFlow();
+      renderPools();
+      renderCover();
+    </script>
+  </body>
+</html>

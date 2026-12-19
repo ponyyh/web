@@ -1,0 +1,620 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111014">
+  <title>ponyma · AI 产品经理作品集</title>
+  <meta name="description" content="ponyma — AI 产品经理作品集。聚焦 B 端 AI 产品设计、LLM-as-a-Judge 模型评测体系与多 Agent 工作流落地。">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="ponyma · AI 产品经理作品集">
+  <meta property="og:description" content="从项目交付负责到 AI 产品判断：KeLai 客来销售助手、ModelEvaluation 评测工具、AutoIP 自动化流水线与十篇 AI 产品随笔。">
+  <meta property="og:image" content="./assets/project-covers/kelai.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="ponyma · AI 产品经理作品集">
+  <meta name="twitter:description" content="聚焦业务定义、模型评测与真实落地的 AI 产品实践。">
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
+  <link rel="stylesheet" href="./styles.css">
+  <script>
+    if (!location.hash && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.documentElement.classList.add('scene-intro');
+    }
+  </script>
+  <script src="./scene.js" defer></script>
+  <script src="./essays-data.js" defer></script>
+  <script src="./ui.js" defer></script>
+  <script src="./projects-demo.js" defer></script>
+  <script src="./music.js" defer></script>
+</head>
+<body data-route="home" id="top">
+  <a class="skip" href="#main" data-i18n="skipLink">跳到正文</a>
+  <header class="header" data-header>
+    <div class="shell header__inner">
+      <button class="music-toggle" type="button" data-music-toggle data-state="idle" aria-pressed="false" aria-label="播放 Marooned（Pink Floyd）" title="Marooned · Pink Floyd — 播放">
+        <svg class="music-toggle__icon music-toggle__icon--play" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true" focusable="false"><path d="M3.2 1.6 9.4 6l-6.2 4.4z" fill="currentColor"/></svg>
+        <svg class="music-toggle__icon music-toggle__icon--pause" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true" focusable="false"><path d="M3 1.6h2.2v8.8H3zM6.8 1.6H9v8.8H6.8z" fill="currentColor"/></svg>
+        <span class="music-toggle__text">播放</span>
+      </button>
+      <nav id="site-menu" class="nav" aria-label="主导航" data-label-i18n="navLabel">
+        <a href="#top" data-home-anchor data-i18n="topHome" aria-current="page">00.首页</a>
+        <a href="#selected" data-home-anchor data-i18n="topProjects">01.项目</a>
+        <a href="#essays" data-tab-link="essays" data-i18n="topEssays">02.思考随笔</a>
+        <a href="#manifesto" data-home-anchor data-i18n="topAbout">03.关于我</a>
+        <a href="#tools" data-home-anchor data-i18n="topTools">04.工具</a>
+        <a href="#quiet-contact" data-home-anchor data-i18n="topContact">05.联系</a>
+      </nav>
+      <div class="header__controls">
+        <div class="languages" role="group" aria-label="语言" data-label-i18n="languageLabel">
+          <button type="button" data-language="zh-CN" lang="zh-CN" aria-pressed="true">中</button>
+          <span aria-hidden="true">/</span>
+          <button type="button" data-language="en" lang="en" aria-pressed="false">EN</button>
+        </div>
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu">菜单</button>
+      </div>
+    </div>
+    <audio id="music-audio" src="./pink-floyd-marooned-official-music-video-hd.mp3" preload="metadata"></audio>
+    <p class="visually-hidden" role="status" aria-live="polite" data-music-status>按播放开始</p>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="scene" aria-hidden="true">
+        <canvas id="scene-webgl"></canvas>
+        <canvas id="scene-fallback" hidden></canvas>
+        <div class="scene__shade"></div>
+      </div>
+      <button type="button" class="scene-trigger" aria-label="切换首屏观看角度" data-label-i18n="sceneLabel" hidden></button>
+      <div class="shell hero__inner">
+        <div class="hero__content">
+          <a class="wordmark" href="#top" data-home-anchor aria-label="ponyma">ponyma</a>
+          <p class="hero__role" data-i18n="heroRole">AI 产品经理 · 关注业务定义、模型评测与真实落地。</p>
+          <h1 id="hero-title"><span data-i18n="heroLineOne">保持好奇，</span><span data-i18n="heroLineTwo">认真生活&amp;工作</span></h1>
+          <div class="hero__actions">
+            <a class="hero__link" href="#selected" data-home-anchor><span data-i18n="viewProjects">查看项目</span><svg class="hero__link-arrow" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 3v13m-5-5 5 5 5-5"/></svg></a>
+            <a class="hero__secondary" href="#manifesto" data-home-anchor><span data-i18n="aboutLink">关于我</span><span class="hero__secondary-arrow" aria-hidden="true">↗</span></a>
+            <!-- 简历 PDF 定稿后可将 href 改为 ./assets/resume.pdf 并添加 download 属性 -->
+            <a class="hero__secondary" href="mailto:ponyteytry@gmail.com?subject=AI%E4%BA%A7%E5%93%81%E7%BB%8F%E7%90%86%E7%AE%80%E5%8E%86%E8%8E%B7%E5%8F%96"><span data-i18n="resumeLink">获取简历 PDF</span><span class="hero__secondary-arrow" aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="workspace">
+      <div id="home" data-view-panel="home">
+        <section id="selected" class="selected shell" aria-labelledby="selected-title">
+          <div class="section-head">
+            <h2 id="selected-title" data-i18n="selectedHeading">项目</h2>
+            <p class="section-head__intro" data-i18n="selectedIntro">把想法做出来，也把过程讲清楚。</p>
+          </div>
+          <div class="project-grid">
+            <a class="project-card" href="#project-kelai" data-tab-link="reviews">
+              <img src="./assets/project-covers/kelai.webp" width="1200" height="780" alt="" loading="lazy" decoding="async">
+              <div class="project-card__body">
+                <span class="project-card__kicker" data-i18n="projKindKelai">AI 产品实践</span>
+                <h3 data-i18n="homeKelaiTitle">KeLai 客来 · 销售助手</h3>
+                <p data-i18n="homeKelaiSummary">把沟通整理为可核对的客户记录与待办。</p>
+                <span class="project-card__action" data-i18n="viewCase">查看项目案例</span>
+              </div>
+            </a>
+            <a class="project-card" href="#project-eval" data-tab-link="reviews">
+              <img src="./assets/project-covers/eval.webp" width="1200" height="780" alt="" loading="lazy" decoding="async">
+              <div class="project-card__body">
+                <span class="project-card__kicker" data-i18n="projKindEval">AI 评测工具</span>
+                <h3 data-i18n="homeEvalTitle">ModelEvaluation · 模型评测工具</h3>
+                <p data-i18n="homeEvalSummary">基于二元评分标准的多模型回答裁判与证据溯源工作台，支持综合排名与 Excel 闭环。</p>
+                <span class="project-card__action" data-i18n="viewCase">查看项目案例</span>
+              </div>
+            </a>
+            <a class="project-card" href="#project-autoip" data-tab-link="reviews">
+              <img src="./assets/project-covers/autoip.webp" width="1200" height="780" alt="" loading="lazy" decoding="async">
+              <div class="project-card__body">
+                <span class="project-card__kicker" data-i18n="projKindAutoip">AI 工作流实践</span>
+                <h3 data-i18n="homeAutoipTitle">AutoIP · 短视频自动化流水线</h3>
+                <p data-i18n="homeAutoipSummary">7 Skill + Notion 三池状态机 + Web 控制台，把课程录屏自动化为四平台定时短视频。</p>
+                <span class="project-card__action" data-i18n="viewCase">查看项目案例</span>
+              </div>
+            </a>
+            <a class="project-card" href="#project-allinone" data-tab-link="reviews">
+              <img src="./assets/project-covers/allinone.webp" width="1200" height="780" alt="" loading="lazy" decoding="async">
+              <div class="project-card__body">
+                <span class="project-card__kicker" data-i18n="projKindAllinone">个人知识管理</span>
+                <h3 data-i18n="homeAllinoneTitle">HubMark · 全平台收藏与点赞聚合</h3>
+                <p data-i18n="homeAllinoneSummary">统一聚合 B站、知乎、抖音、小红书与微信的收藏与点赞，自动合并去重并按行动意图检索。</p>
+                <span class="project-card__action" data-i18n="viewCase">查看项目案例</span>
+              </div>
+            </a>
+            <a class="project-card" href="#project-3meals" data-tab-link="reviews">
+              <img src="./assets/project-covers/3meals.webp" width="1200" height="780" alt="" loading="lazy" decoding="async">
+              <div class="project-card__body">
+                <span class="project-card__kicker" data-i18n="projKind3meals">生活与产品工具</span>
+                <h3 data-i18n="home3mealsTitle">三餐有谱 · 三餐饮食推荐</h3>
+                <p data-i18n="home3mealsSummary">支持「在家做饭 ↔ 点外卖」双模式，把营养档位、家常菜谱、美团/饿了么可搜外卖与采购清单合为一体。</p>
+                <span class="project-card__action" data-i18n="viewCase">查看项目案例</span>
+              </div>
+            </a>
+          </div>
+        </section>
+        <section id="essays" class="essays shell" aria-labelledby="essays-title">
+          <div class="section-head">
+            <h2 id="essays-title" data-i18n="essaysTitle">思考随笔</h2>
+            <p class="section-head__intro" data-i18n="essaysIntro">关于 AI 产品、模型选择与工程落地的十篇记录。</p>
+          </div>
+          <div class="essays__grid">
+            <!-- generated:essays:start -->
+            <section class="essay-col" aria-labelledby="essay-col-product">
+              <h3 class="essay-col__title" id="essay-col-product" data-i18n="essaysColProduct">产品与 AI</h3>
+              <article class="essay-card essay-card--pin">
+                <a class="essay-card__link" href="#essay/liang-wenfeng-interview-ai-product-philosophy" data-tab-link="article">
+                  <figure class="essay-card__cover">
+                    <img src="./assets/essays/product-ai.webp" width="1400" height="620" alt="" loading="lazy" decoding="async">
+                  </figure>
+                  <div class="essay-card__body">
+                    <h4 class="essay-card__title" lang="zh-CN">看完梁文锋的绝版访谈，我沉思良久——谈一谈自己关于 AI 产品的理念相关的思考</h4>
+                    <p class="essay-card__summary" lang="zh-CN">读完 2026 年 5 月梁文锋长达近四小时的投资者交流会实录，最让我沉默的不是算力与芯片，而是他对“克制”、持续学习瓶颈与产品生命周期的冷峻判断。结合访谈原文，重新校对一遍自己做 AI 产品的底层理念。</p>
+                    <span class="essay-card__more" data-i18n="readFull">阅读全文</span>
+                  </div>
+                </a>
+              </article>
+              <ol class="essay-list">
+                <li>
+                  <a class="essay-card essay-card--row" href="#essay/traditional-vs-ai-pm" data-tab-link="article">
+                    <span class="essay-card__title" lang="zh-CN">传统产品经理和 AI 产品经理的区别</span>
+                    
+                  </a>
+                </li>
+                <li>
+                  <a class="essay-card essay-card--row" href="#essay/ai-pm-analysis-gpt62-and-sol" data-tab-link="article">
+                    <span class="essay-card__title" lang="zh-CN">从 AI 产品经理视角出发分析 GPT-6.2 和 Sol 的发布</span>
+                    
+                  </a>
+                </li>
+                <li>
+                  <a class="essay-card essay-card--row" href="#essay/domestic-llms-after-hundred-model-war" data-tab-link="article">
+                    <span class="essay-card__title" lang="zh-CN">国内模型如何选择使用？</span>
+                    <span class="essay-card__sub" lang="zh-CN">——百模大战之后的幸存者现状分析</span>
+                  </a>
+                </li>
+                <li>
+                  <a class="essay-card essay-card--row" href="#essay/global-llms-gemini-chatgpt-claude" data-tab-link="article">
+                    <span class="essay-card__title" lang="zh-CN">国外模型该怎么用</span>
+                    <span class="essay-card__sub" lang="zh-CN">——Gemini、ChatGPT、Claude 御三家模型之间的区别</span>
+                  </a>
+                </li>
+              </ol>
+            </section>
+            <section class="essay-col" aria-labelledby="essay-col-dev">
+              <h3 class="essay-col__title" id="essay-col-dev" data-i18n="essaysColDev">工程与实践</h3>
+              <article class="essay-card essay-card--pin">
+                <a class="essay-card__link" href="#essay/ai-boundaries-bird-sticker-open-source-review" data-tab-link="article">
+                  <figure class="essay-card__cover">
+                    <img src="./assets/essays/design.webp" width="1400" height="620" alt="" loading="lazy" decoding="async">
+                  </figure>
+                  <div class="essay-card__body">
+                    <h4 class="essay-card__title" lang="zh-CN">AI 使用的边界在哪？如何正确看待与构建 AI 项目？——一位 AI 产品人兼业余观鸟爱好者锐评《鸟类贴纸》开源项目事件</h4>
+                    <p class="essay-card__summary" lang="zh-CN">以一位 AI 产品人兼业余观鸟爱好者的双重视角，复盘 2026 年底引爆科技圈与博物圈的《万鸟贴纸库》开源争议：从 93% 文本直出失真率与 CC BY-NC 授权灰区切入，探讨 AI 使用的真正边界，以及团队该如何克制、负责任地做一个 AI 项目。</p>
+                    <span class="essay-card__more" data-i18n="readFull">阅读全文</span>
+                  </div>
+                </a>
+              </article>
+              <ol class="essay-list">
+                <li>
+                  <a class="essay-card essay-card--row" href="#essay/why-pi-terminal-agent-developer-aesthetic" data-tab-link="article">
+                    <span class="essay-card__title" lang="zh-CN">我最近在用的一款 Agent，它的设计美学非常符合开发的审美</span>
+                    
+                  </a>
+                </li>
+                <li>
+                  <a class="essay-card essay-card--row" href="#essay/choosing-prompt-workflow-agent" data-tab-link="article">
+                    <span class="essay-card__title" lang="zh-CN">如何选择 Prompt、Workflow、Agent 三种技术方案</span>
+                    <span class="essay-card__sub" lang="zh-CN">——从 AI 产品落地视角一句话总结“能用 Prompt 就不要用另外两个”</span>
+                  </a>
+                </li>
+                <li>
+                  <a class="essay-card essay-card--row" href="#essay/what-is-agent-client-protocol-acp" data-tab-link="article">
+                    <span class="essay-card__title" lang="zh-CN">什么是智能体客户端协议（ACP）？</span>
+                    <span class="essay-card__sub" lang="zh-CN">——为什么说它是 AI 编程时代的“LSP 时刻”</span>
+                  </a>
+                </li>
+                <li>
+                  <a class="essay-card essay-card--row" href="#essay/google-antigravity-agy-pros-and-frictions" data-tab-link="article">
+                    <span class="essay-card__title" lang="zh-CN">为什么选择 Google Antigravity（AGY），又为什么说它难用？</span>
+                    <span class="essay-card__sub" lang="zh-CN">——一次关于“Agent-first”开发范式的真实拆解</span>
+                  </a>
+                </li>
+              </ol>
+            </section>
+            <!-- generated:essays:end -->
+          </div>
+        </section>
+        <section id="manifesto" class="about shell" aria-labelledby="manifesto-title">
+          <div class="section-head">
+            <h2 id="manifesto-title" data-i18n="aboutLabel">关于我</h2>
+            <p class="section-head__intro" data-i18n="aboutIntro">从项目交付负责，到 AI 产品判断。</p>
+          </div>
+
+          <div class="about-intro">
+            <div class="about-intro__left">
+              <p class="about-kicker" data-i18n="aboutHello">你好，我是 ponyma。</p>
+              <h3 class="about-lines"><span data-i18n="aboutLineOne">AI 产品经理，</span><span data-i18n="aboutLineTwo">带着项目交付与评测底色。</span></h3>
+            </div>
+            <p class="about-lead" data-i18n="aboutSummary">从技术项目负责人转向 AI 产品，我更看重业务问题是否定义准确、效果能否被稳定评测，以及 AI 在真实流程里该做到哪一步、把哪些判断留给人。</p>
+          </div>
+
+          <div class="about-career">
+            <div class="about-career__head">
+              <h3 data-i18n="aboutCareerTitle">从项目负责到 AI 产品</h3>
+              <p class="about-note" data-i18n="aboutCareerNote">以结果交付为起点，用真实产品闭环验证判断。</p>
+            </div>
+            <ol class="about-career__list">
+              <li>
+                <span class="about-kicker" data-i18n="careerTag1">01 · 项目底座</span>
+                <h4 data-i18n="careerNode1Title">项目负责人</h4>
+                <p data-i18n="careerNode1Body">主导数据与系统项目的全周期推进，习惯先对齐业务目标、核心指标口径与交付边界，再统筹方案落地——这段经历让我对“如何定义可衡量的好结果”保持本能敏感。</p>
+              </li>
+              <li>
+                <span class="about-kicker" data-i18n="careerTag2">02 · 转型契机</span>
+                <h4 data-i18n="careerNode2Title">从项目推进走向 AI 产品判断</h4>
+                <p data-i18n="careerNode2Body">深入大模型应用后发现，AI 落地真正的卡点往往不在模型参数，而在场景拆解、评测标准与人机边界设计；开始跳出纯交付视角，转向需求定义、竞品调研与产品决策。</p>
+              </li>
+              <li>
+                <span class="about-kicker" data-i18n="careerTagNow">03 · 当前实践</span>
+                <h4 data-i18n="careerNode3Title">用端到端作品验证产品闭环</h4>
+                <p data-i18n="careerNode3Body">围绕 B 端协作、LLM 评测与多 Agent 工作流持续交付真实作品，包括 KeLai 客来销售助手、ModelEvaluation 评测工具与 AutoIP 自动化流水线，覆盖调研、交互、Eval 到可运行原型全链路。</p>
+                <div class="about-career__actions">
+                  <a class="about-career__link" href="#selected" data-home-anchor><span data-i18n="careerLink">看看正在做的项目</span><span aria-hidden="true">↗</span></a>
+                  <a class="about-career__link" href="mailto:ponyteytry@gmail.com?subject=AI%E4%BA%A7%E5%93%81%E7%BB%8F%E7%90%86%E7%AE%80%E5%8E%86%E8%8E%B7%E5%8F%96"><span data-i18n="resumeLink">获取简历 PDF</span><span aria-hidden="true">↗</span></a>
+                </div>
+              </li>
+            </ol>
+          </div>
+
+          <div class="about-practices">
+            <section>
+              <h3 data-i18n="aboutDevTitle">数据与评测思维</h3>
+              <p data-i18n="aboutDevShort">长期对结果负责的习惯让我拒绝“凭感觉看效果”：坚持先立 0/1 二元标准、保留原文依据并做 Badcase 归因，让模型迭代像工程交付一样可追溯、可复核。</p>
+            </section>
+            <section>
+              <h3 data-i18n="aboutPmTitle">克制的 AI 落地观</h3>
+              <p data-i18n="aboutPmShort">不为了用 AI 而堆功能：能用确定性规则和脚本稳定解决的环节绝不硬上大模型，把重复整理交给系统，把核对、授权与最终判断留给人。</p>
+            </section>
+          </div>
+
+          <div class="about-outside">
+            <h3 data-i18n="aboutOutsideTitle">工作之外</h3>
+            <p data-i18n="aboutOutsideBody">喜欢前卫摇滚，常听万能青年旅店、Deep Purple 和 CCR。也喜欢篮球、观鸟和游戏。</p>
+          </div>
+        </section>
+        <section id="tools" class="tools shell" aria-labelledby="tools-title">
+          <div class="section-head">
+            <h2 id="tools-title" data-i18n="toolsTitle">工具</h2>
+            <p class="section-head__intro" data-i18n="toolsSub">按任务边界与成本分工组合的模型矩阵。</p>
+          </div>
+          <ul class="tools__grid" id="tools-grid">
+            <li class="tools__card">
+              <div class="tools__card-head">
+                <img class="tools__icon" src="./assets/tools/claude.svg" width="40" height="40" alt="" decoding="async">
+                <span class="tools__role" data-i18n="toolRoleClaude">PRD 与 Skill 编排</span>
+              </div>
+              <h3 class="tools__name">Claude</h3>
+              <p class="tools__desc" data-i18n="toolDescClaude">复杂需求推敲、产品边界定义与 Claude Code 多 Skill 自动化编排，处理高逻辑密度任务。</p>
+              <a class="tools__link" href="https://claude.ai/" target="_blank" rel="noopener noreferrer" data-i18n="toolOpenClaude">打开 Claude ↗</a>
+            </li>
+            <li class="tools__card">
+              <div class="tools__card-head">
+                <img class="tools__icon" src="./assets/tools/deepseek.svg" width="40" height="40" alt="" decoding="async">
+                <span class="tools__role" data-i18n="toolRoleDeepseek">批量 Eval 裁判</span>
+              </div>
+              <h3 class="tools__name">DeepSeek</h3>
+              <p class="tools__desc" data-i18n="toolDescDeepseek">高并发低成本 LLM-as-a-Judge 二元评分裁判与严格 JSON 结构化抽取，支撑高频回归评测。</p>
+              <a class="tools__link" href="https://chat.deepseek.com/" target="_blank" rel="noopener noreferrer" data-i18n="toolOpenDeepseek">打开 DeepSeek ↗</a>
+            </li>
+            <li class="tools__card">
+              <div class="tools__card-head">
+                <img class="tools__icon" src="./assets/tools/gemini.png" width="40" height="40" alt="" decoding="async">
+                <span class="tools__role" data-i18n="toolRoleGemini">多模态与长文本</span>
+              </div>
+              <h3 class="tools__name">Gemini</h3>
+              <p class="tools__desc" data-i18n="toolDescGemini">处理音视频、截图与超长研报上下文理解，结合快速原型构建验证交互方案。</p>
+              <a class="tools__link" href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer" data-i18n="toolOpenGemini">打开 Gemini ↗</a>
+            </li>
+            <li class="tools__card">
+              <div class="tools__card-head">
+                <img class="tools__icon" src="./assets/tools/perplexity.svg" width="40" height="40" alt="" decoding="async">
+                <span class="tools__role" data-i18n="toolRolePerplexity">一手竞品溯源</span>
+              </div>
+              <h3 class="tools__name">Perplexity</h3>
+              <p class="tools__desc" data-i18n="toolDescPerplexity">带出处链接的行业信息与竞品动态检索，先核验一手事实来源再做产品决策。</p>
+              <a class="tools__link" href="https://www.perplexity.ai/" target="_blank" rel="noopener noreferrer" data-i18n="toolOpenPerplexity">打开 Perplexity ↗</a>
+            </li>
+          </ul>
+        </section>
+        <section id="quiet-contact" class="contact shell" aria-labelledby="contact-title">
+          <div class="section-head">
+            <h2 id="contact-title" data-i18n="contactLabel">联系</h2>
+            <p class="section-head__intro" data-i18n="contactSub">留个招呼，聊聊产品、技术与生活。</p>
+          </div>
+          <ul class="contact__grid">
+            <li class="contact__card">
+              <svg class="contact__icon" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><rect x="4.6" y="9.6" width="30.8" height="20.8" rx="3.2"/><path d="m6.4 12.2 13.6 9.3 13.6-9.3"/></svg>
+              <h3 class="contact__name" data-i18n="contactEmailName">邮箱</h3>
+              <p class="contact__value" data-contact-value="email">ponyteytry@gmail.com</p>
+              <button class="contact__copy" type="button" data-contact-copy="email">
+                <svg class="contact__copy-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="5.4" y="5.4" width="8.2" height="8.2" rx="1.7"/><path d="M10.6 3.1H4.2A1.7 1.7 0 0 0 2.5 4.8v6.4"/></svg>
+                <svg class="contact__copy-icon contact__copy-icon--done" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m3.1 8.4 3.2 3.2 6.6-7"/></svg>
+                <span data-i18n="contactCopyEmail">复制邮箱</span>
+              </button>
+              <a class="contact__open" data-contact-open="email" hidden></a>
+              <p class="visually-hidden contact__status" data-contact-status="email" aria-live="polite"></p>
+            </li>
+            <li class="contact__card">
+              <svg class="contact__icon contact__icon--fill" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+              <h3 class="contact__name" data-i18n="contactGitName">GitHub</h3>
+              <p class="contact__value" data-contact-value="git">https://github.com/ponyyh</p>
+              <button class="contact__copy" type="button" data-contact-copy="git">
+                <svg class="contact__copy-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="5.4" y="5.4" width="8.2" height="8.2" rx="1.7"/><path d="M10.6 3.1H4.2A1.7 1.7 0 0 0 2.5 4.8v6.4"/></svg>
+                <svg class="contact__copy-icon contact__copy-icon--done" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m3.1 8.4 3.2 3.2 6.6-7"/></svg>
+                <span data-i18n="contactCopyGit">复制链接</span>
+              </button>
+              <a class="contact__open" data-contact-open="git" hidden></a>
+              <p class="visually-hidden contact__status" data-contact-status="git" aria-live="polite"></p>
+            </li>
+            <li class="contact__card">
+              <svg class="contact__icon" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><rect x="6" y="9.5" width="16" height="13" rx="4"/><path d="M10 22.5v4l4-4"/><rect x="16" y="16.5" width="18" height="13.5" rx="4" style="fill:var(--bg)"/><path d="M28 30v4l-4.6-4"/></svg>
+              <h3 class="contact__name" data-i18n="contactWechatName">微信</h3>
+              <p class="contact__value" data-contact-value="wechat">select_mxz</p>
+              <button class="contact__copy" type="button" data-contact-copy="wechat">
+                <svg class="contact__copy-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="5.4" y="5.4" width="8.2" height="8.2" rx="1.7"/><path d="M10.6 3.1H4.2A1.7 1.7 0 0 0 2.5 4.8v6.4"/></svg>
+                <svg class="contact__copy-icon contact__copy-icon--done" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m3.1 8.4 3.2 3.2 6.6-7"/></svg>
+                <span data-i18n="contactCopyWechat">复制微信号</span>
+              </button>
+              <p class="visually-hidden contact__status" data-contact-status="wechat" aria-live="polite"></p>
+            </li>
+          </ul>
+        </section>
+      </div>
+
+      <div class="reading shell" hidden>
+        <a class="inline-link reading__back" href="#selected" data-home-anchor><span aria-hidden="true">←</span><span data-i18n="returnProjects">返回项目</span></a>
+        <!-- 项目详情：沿用原评测面板的卡片、维度与展开结构 -->
+        <div class="tab-view case-view" id="reviews" data-view-panel="reviews">
+          <h2 class="visually-hidden" data-i18n="projPanelTitle">项目</h2>
+
+          <article class="case" id="reviews-kelai" data-project-article="kelai">
+            <p class="case__kicker" data-i18n="caseKickerKelai">项目案例 / AI 产品实践</p>
+            <h3 class="case__title" data-i18n="homeKelaiTitle">KeLai 客来 · 销售助手</h3>
+            <p class="case__lead" data-i18n="homeKelaiSummary">把沟通整理为可核对的客户记录与待办。</p>
+            <dl class="case__facts">
+              <div><dt data-i18n="caseFactDirection">探索方向</dt><dd data-i18n="caseKelaiDirection">B 端销售沟通整理、建档与跟进协作</dd></div>
+              <div><dt data-i18n="caseFactRole">我的职责</dt><dd data-i18n="caseKelaiRole">用户调研、竞品分析、功能规划与高保真交互设计</dd></div>
+              <div><dt data-i18n="caseFactStage">项目阶段</dt><dd data-i18n="caseKelaiStage">完整调研/竞品报告 + 功能清单 + 37 页高保真原型</dd></div>
+            </dl>
+            <div class="case__grid">
+              <div class="case__body">
+                <section id="kl-problem" class="case__section">
+                  <h4 data-i18n="caseProblemTitle">01. 要解决什么问题</h4>
+                  <p data-i18n="caseKelaiProblem">销售日常里的信息分散在消息、表格与会议记录中，整理与交接占用大量精力，也容易遗漏关键上下文。项目探索如何让 AI 参与整理，并把依据与确认留给人。</p>
+                </section>
+                <section id="kl-decisions" class="case__section">
+                  <h4 data-i18n="caseDecisionTitle">02. 我如何拆解与取舍</h4>
+                  <p data-i18n="caseKelaiDecision1">从线索与对话中提取信息，按任务整理成可核对的结构，把人工判断留在确认与修改的环节。</p>
+                  <p data-i18n="caseKelaiDecision2">界面围绕左录音、右导入/建档双入口组织，探索分步确认与依据回链，让销售 30 秒核对即可落库。</p>
+                </section>
+                <section id="kl-evidence" class="case__section">
+                  <h4 data-i18n="caseEvidenceTitle">03. 界面与交付物</h4>
+                  <img class="case__cover" src="./assets/project-covers/kelai.webp" width="1200" height="780" alt="" loading="lazy" decoding="async">
+                  <p data-i18n="caseKelaiEvidence">完整输出用户调研报告（修订版）、竞品分析报告（修订版）、功能清单 Excel、37 张移动端高保真交互原型图以及核心流程录屏演示。</p>
+                </section>
+                <section id="kl-review" class="case__section">
+                  <h4 data-i18n="caseReviewTitle">04. 验证、限制与下一步</h4>
+                  <p data-i18n="caseKelaiReview">已完成完整产品定义与 37 页高保真交互闭环；下一步重点围绕信息提取准确率评测（Eval）与低置信度字段的轻量人工纠偏机制持续深化。</p>
+                </section>
+              </div>
+              <aside class="case__toc" aria-labelledby="case-toc-kl">
+                <p class="case__toc-label" id="case-toc-kl" data-i18n="caseTocLabel">案例目录</p>
+                <button type="button" data-case-target="kl-problem" data-i18n="caseTocProblem">要解决什么问题</button>
+                <button type="button" data-case-target="kl-decisions" data-i18n="caseTocDecision">拆解与取舍</button>
+                <button type="button" data-case-target="kl-evidence" data-i18n="caseTocEvidence">界面与交付物</button>
+                <button type="button" data-case-target="kl-review" data-i18n="caseTocReview">验证与下一步</button>
+              </aside>
+            </div>
+            <a class="case__next" href="#project-eval" data-tab-link="reviews"><span class="case__next-label" data-i18n="nextProject">下一个项目</span><span class="case__next-title" data-i18n="homeEvalTitle">ModelEvaluation · 模型评测工具</span><span aria-hidden="true">→</span></a>
+          </article>
+
+          <article class="case" id="reviews-eval" data-project-article="eval">
+            <p class="case__kicker" data-i18n="caseKickerEval">项目案例 / AI 评测工具</p>
+            <h3 class="case__title" data-i18n="homeEvalTitle">ModelEvaluation · 模型评测工具</h3>
+            <p class="case__lead" data-i18n="homeEvalSummary">基于二元评分标准的多模型回答裁判与证据溯源工作台，支持综合排名与 Excel 闭环。</p>
+            <dl class="case__facts">
+              <div><dt data-i18n="caseFactDirection">探索方向</dt><dd data-i18n="caseEvalDirection">LLM-as-a-Judge 输出质量评测与版本对比</dd></div>
+              <div><dt data-i18n="caseFactCore">核心呈现</dt><dd data-i18n="caseEvalCore">四段式评测工作台、二元判定、原文依据与综合排名</dd></div>
+              <div><dt data-i18n="caseFactStage">项目阶段</dt><dd data-i18n="caseEvalStage">纯前端可用版（45 项自动化测试通过）</dd></div>
+            </dl>
+            <div class="case__grid">
+              <div class="case__body">
+                <section id="ev-problem" class="case__section">
+                  <h4 data-i18n="caseProblemTitle">01. 要解决什么问题</h4>
+                  <p data-i18n="caseEvalProblem">横向对比不同大模型或 Prompt 迭代效果时，仅靠人工肉眼主观打分容易飘移，也很难留存可复查的扣分证据；而通用评测框架部署成本过高，难以快速支撑日常高频验证。</p>
+                </section>
+                <section id="ev-decisions" class="case__section">
+                  <h4 data-i18n="caseDecisionTitle">02. 我如何拆解与取舍</h4>
+                  <p data-i18n="caseEvalDecision1">刻意收缩边界：只做“裁判”，不掺杂出题与生成回答；强制采用 0/1 二元评分标准与红线规则，并要求裁判模型先摘录原文依据再输出 JSON，大幅压缩模糊打分偏差。</p>
+                  <p data-i18n="caseEvalDecision2">按四段式分析工作台组织：01 版本与数据管理、02 三栏评测输入配置、03 高并发增量执行与随时终止、04 可点击交互的综合排名进度条与双栏逐项判定明细，全程可追溯、可复核。</p>
+                </section>
+                <section id="ev-evidence" class="case__section">
+                  <h4 data-i18n="caseEvidenceTitle">03. 界面与交付物</h4>
+                  <img class="case__cover" src="./assets/project-covers/eval.webp" width="1200" height="780" alt="" loading="lazy" decoding="async">
+                  <p data-i18n="caseEvalEvidence">零构建纯前端本地评测工作台，支持多版本拷贝与切换、DeepSeek API 独立高并发裁判（最大并发 99）、六态生命周期管理、综合排名可视化、红线与分数核对、以及 18 列单表 Excel 安全导入导出（拒绝公式与宏）。</p>
+                </section>
+                <section id="ev-review" class="case__section">
+                  <h4 data-i18n="caseReviewTitle">04. 验证、限制与下一步</h4>
+                  <p data-i18n="caseEvalReview">已完成状态机、并发调度、结果回滚策略与 Excel Schema 校验共 45 项自动化单测及界面规范化重构；下一步探索多裁判模型交叉比对与可复用的回归评测集沉淀。</p>
+                </section>
+              </div>
+              <aside class="case__toc" aria-labelledby="case-toc-ev">
+                <p class="case__toc-label" id="case-toc-ev" data-i18n="caseTocLabel">案例目录</p>
+                <button type="button" data-case-target="ev-problem" data-i18n="caseTocProblem">要解决什么问题</button>
+                <button type="button" data-case-target="ev-decisions" data-i18n="caseTocDecision">拆解与取舍</button>
+                <button type="button" data-case-target="ev-evidence" data-i18n="caseTocEvidence">界面与交付物</button>
+                <button type="button" data-case-target="ev-review" data-i18n="caseTocReview">验证与下一步</button>
+              </aside>
+            </div>
+            <a class="case__next" href="#project-autoip" data-tab-link="reviews"><span class="case__next-label" data-i18n="nextProject">下一个项目</span><span class="case__next-title" data-i18n="homeAutoipTitle">AutoIP · 短视频自动化流水线</span><span aria-hidden="true">→</span></a>
+          </article>
+
+          <article class="case" id="reviews-autoip" data-project-article="autoip">
+            <p class="case__kicker" data-i18n="caseKickerAutoip">项目案例 / AI 工作流实践</p>
+            <h3 class="case__title" data-i18n="homeAutoipTitle">AutoIP · 短视频自动化流水线</h3>
+            <p class="case__lead" data-i18n="homeAutoipSummary">7 Skill + Notion 三池状态机 + Web 控制台，把课程录屏自动化为四平台定时短视频。</p>
+            <dl class="case__facts">
+              <div><dt data-i18n="caseFactDirection">探索方向</dt><dd data-i18n="caseAutoipDirection">多 Skill 内容生产自动化与数据复盘闭环</dd></div>
+              <div><dt data-i18n="caseFactCore">核心呈现</dt><dd data-i18n="caseAutoipCore">7 个 Skill + Notion 三池状态机 + 五模块 Web 控制台</dd></div>
+              <div><dt data-i18n="caseFactStage">项目阶段</dt><dd data-i18n="caseAutoipStage">Skill 流水线 + Web 交互控制台（可本地桥接诊断）</dd></div>
+            </dl>
+            <div class="case__grid">
+              <div class="case__body">
+                <section id="ai-problem" class="case__section">
+                  <h4 data-i18n="caseProblemTitle">01. 要解决什么问题</h4>
+                  <p data-i18n="caseAutoipProblem">每天课程录屏素材量大，人工回看切片、剪辑字幕、适配多平台标题与追踪数据复盘极其耗时，导致优质干货很难持续转化为日更短视频。</p>
+                </section>
+                <section id="ai-decisions" class="case__section">
+                  <h4 data-i18n="caseDecisionTitle">02. 我如何拆解与取舍</h4>
+                  <p data-i18n="caseAutoipDecision1">拆解为 7 个互不调用的 Claude Code Skill，通过 Notion 三池（①复盘池 / ②候选池 / ③发布池）状态机交接，并配齐 15 个确定性脚本处理排期、归档与队列检测。</p>
+                  <p data-i18n="caseAutoipDecision2">不追求黑盒全自动，只在两处关键节点留人拍板（② 改「待剪」、③ 授权「待发布」），并坚持“只定时发布、绝不点立即发布”的风控铁律。</p>
+                </section>
+                <section id="ai-evidence" class="case__section">
+                  <h4 data-i18n="caseEvidenceTitle">03. 界面与交付物</h4>
+                  <img class="case__cover" src="./assets/project-covers/autoip.webp" width="1200" height="780" alt="" loading="lazy" decoding="async">
+                  <p data-i18n="caseAutoipEvidence">交付 7 套 SKILL.md、8 份标准规范、15 个本地脚本、模板库及全新五模块 Web 控制台（9 节点流水线图谱、三池状态机与 plan_slots 排期试算器、只读脚本桥接诊断、文档阅读器与封面 Prompt 拼接器）。</p>
+                </section>
+                <section id="ai-review" class="case__section">
+                  <h4 data-i18n="caseReviewTitle">04. 验证、限制与下一步</h4>
+                  <p data-i18n="caseAutoipReview">已在零改动原流水线文件的前提下补齐 Web 可视化与只读诊断桥接；下一步重点沉淀真实多平台完播/互动数据，按“≥5 条视频一致才改标准”的纪律迭代规范库。</p>
+                </section>
+              </div>
+              <aside class="case__toc" aria-labelledby="case-toc-ai">
+                <p class="case__toc-label" id="case-toc-ai" data-i18n="caseTocLabel">案例目录</p>
+                <button type="button" data-case-target="ai-problem" data-i18n="caseTocProblem">要解决什么问题</button>
+                <button type="button" data-case-target="ai-decisions" data-i18n="caseTocDecision">拆解与取舍</button>
+                <button type="button" data-case-target="ai-evidence" data-i18n="caseTocEvidence">界面与交付物</button>
+                <button type="button" data-case-target="ai-review" data-i18n="caseTocReview">验证与下一步</button>
+              </aside>
+            </div>
+            <a class="case__next" href="#project-allinone" data-tab-link="reviews"><span class="case__next-label" data-i18n="nextProject">下一个项目</span><span class="case__next-title" data-i18n="homeAllinoneTitle">HubMark · 全平台收藏与点赞聚合</span><span aria-hidden="true">→</span></a>
+          </article>
+
+          <article class="case" id="reviews-allinone" data-project-article="allinone">
+            <p class="case__kicker" data-i18n="caseKickerAllinone">项目案例 / 个人知识管理</p>
+            <h3 class="case__title" data-i18n="homeAllinoneTitle">HubMark · 全平台收藏与点赞聚合</h3>
+            <p class="case__lead" data-i18n="homeAllinoneSummary">统一聚合 B站、知乎、抖音、小红书与微信的收藏与点赞，自动合并去重并按行动意图检索。</p>
+            <dl class="case__facts">
+              <div><dt data-i18n="caseFactDirection">探索方向</dt><dd data-i18n="caseAllinoneDirection">跨平台收藏与点赞统一聚合、自动去重与意图检索</dd></div>
+              <div><dt data-i18n="caseFactCore">核心呈现</dt><dd data-i18n="caseAllinoneCore">暖纸编辑风工作台 + SQLite + Chrome MV3 v0.4.0 插件</dd></div>
+              <div><dt data-i18n="caseFactStage">项目阶段</dt><dd data-i18n="caseAllinoneStage">v0.4 收藏+点赞全栈实用版</dd></div>
+            </dl>
+            <div class="case__grid">
+              <div class="case__body">
+                <section id="ao-problem" class="case__section">
+                  <h4 data-i18n="caseProblemTitle">01. 要解决什么问题</h4>
+                  <p data-i18n="caseAllinoneProblem">高价值内容分散在 B站、知乎、抖音、小红书、微信与 X 的「收藏夹」和「点赞列表」两套入口里，回找成本高、容易吃灰，且原链接随时可能失效。</p>
+                </section>
+                <section id="ao-decisions" class="case__section">
+                  <h4 data-i18n="caseDecisionTitle">02. 我如何拆解与取舍</h4>
+                  <p data-i18n="caseAllinoneDecision1">直面封闭生态无官方全量 API 的现实，通过本地 Chrome MV3 插件复用本机登录态安全同步收藏与点赞，并在 SQLite 层按 URL 自动将同条内容合并升级为「赞+藏」。</p>
+                  <p data-i18n="caseAllinoneDecision2">重新设计为克制的暖纸编辑部视觉，收敛为 7 个个人知识域 + 5 类「行动意图」筛选（动手实操 / 深度慢读 / 随笔素材 / 攻略清单 / 项目可用），彻底清理掉假示例数据。</p>
+                </section>
+                <section id="ao-evidence" class="case__section">
+                  <h4 data-i18n="caseEvidenceTitle">03. 界面与交付物</h4>
+                  <img class="case__cover" src="./assets/project-covers/allinone.webp" width="1200" height="780" alt="" loading="lazy" decoding="async">
+                  <p data-i18n="caseAllinoneEvidence">包含纯英文品牌 HubMark 统一看板、收藏/点赞/赞+藏三态筛选、行动意图条、8 平台同步中心、Chrome MV3 v0.4.0 扩展、⌘K 多关键词高亮检索与阅读笔记抽屉。</p>
+                </section>
+                <section id="ao-review" class="case__section">
+                  <h4 data-i18n="caseReviewTitle">04. 验证、限制与下一步</h4>
+                  <p data-i18n="caseAllinoneReview">已跑通 SQLite 本地持久化、收藏与点赞合并去重、全平台快捷导入与暖纸 UI 改版；下一步计划接入语义向量检索与面向个人资产库的自然语言问答。</p>
+                </section>
+              </div>
+              <aside class="case__toc" aria-labelledby="case-toc-ao">
+                <p class="case__toc-label" id="case-toc-ao" data-i18n="caseTocLabel">案例目录</p>
+                <button type="button" data-case-target="ao-problem" data-i18n="caseTocProblem">要解决什么问题</button>
+                <button type="button" data-case-target="ao-decisions" data-i18n="caseTocDecision">拆解与取舍</button>
+                <button type="button" data-case-target="ao-evidence" data-i18n="caseTocEvidence">界面与交付物</button>
+                <button type="button" data-case-target="ao-review" data-i18n="caseTocReview">验证与下一步</button>
+              </aside>
+            </div>
+            <a class="case__next" href="#project-3meals" data-tab-link="reviews"><span class="case__next-label" data-i18n="nextProject">下一个项目</span><span class="case__next-title" data-i18n="home3mealsTitle">三餐有谱 · 三餐饮食推荐</span><span aria-hidden="true">→</span></a>
+          </article>
+
+          <article class="case" id="reviews-3meals" data-project-article="3meals">
+            <p class="case__kicker" data-i18n="caseKicker3meals">项目案例 / 生活与产品工具</p>
+            <h3 class="case__title" data-i18n="home3mealsTitle">三餐有谱 · 三餐饮食推荐</h3>
+            <p class="case__lead" data-i18n="home3mealsSummary">支持「在家做饭 ↔ 点外卖」双模式，把营养档位、家常菜谱、美团/饿了么可搜外卖与采购清单合为一体。</p>
+            <dl class="case__facts">
+              <div><dt data-i18n="caseFactDirection">探索方向</dt><dd data-i18n="case3mealsDirection">日常饮食决策、营养份量守恒与外卖场景落地</dd></div>
+              <div><dt data-i18n="caseFactCore">核心呈现</dt><dd data-i18n="case3mealsCore">确定性周排餐 + 在家做饭/点外卖双模式 + 交互采购清单</dd></div>
+              <div><dt data-i18n="caseFactStage">项目阶段</dt><dd data-i18n="case3mealsStage">极简食谱编辑风 + 双模式完整版</dd></div>
+            </dl>
+            <div class="case__grid">
+              <div class="case__body">
+                <section id="tm-problem" class="case__section">
+                  <h4 data-i18n="caseProblemTitle">01. 要解决什么问题</h4>
+                  <p data-i18n="case3mealsProblem">多数饮食工具只给抽象热量数字或脱离生活的西式餐单，而且一旦上班忙没空做饭就彻底断档。项目把膳食指南同时落到“20 分钟家常做饭”和“美团/饿了么直接能搜到的外卖”两条现实路径。</p>
+                </section>
+                <section id="tm-decisions" class="case__section">
+                  <h4 data-i18n="caseDecisionTitle">02. 我如何拆解与取舍</h4>
+                  <p data-i18n="case3mealsDecision1">放弃大模型随机编菜谱，改用校验过的固定菜单库（63 套中式家常餐）配合确定性排餐算法，严格守恒鱼水产、瘦肉与全谷杂豆比例；同时为每餐匹配可在美团/饿了么直接搜到的常见中式/轻食外卖菜品。</p>
+                  <p data-i18n="case3mealsDecision2">将重型参数表单折叠为顶部极简体征摘要条，顶部聚焦「今日三餐 / 整周排餐 / 采购清单」三页签，并在外卖模式提供一键复制搜索词与「少油少盐/酱汁分装」下单备注。</p>
+                </section>
+                <section id="tm-evidence" class="case__section">
+                  <h4 data-i18n="caseEvidenceTitle">03. 界面与交付物</h4>
+                  <img class="case__cover" src="./assets/project-covers/3meals.webp" width="1200" height="780" alt="" loading="lazy" decoding="async">
+                  <p data-i18n="case3mealsEvidence">支持「在家做饭 ↔ 点外卖」无缝切换、今日定位与整周概览、忌口过滤、整餐「换一份」、可展开极简做法、外卖搜索词/备注一键复制，以及带进度勾选的四大类采购清单。</p>
+                </section>
+                <section id="tm-review" class="case__section">
+                  <h4 data-i18n="caseReviewTitle">04. 验证、限制与下一步</h4>
+                  <p data-i18n="case3mealsReview">已完成档位守恒单测校验、极简食谱编辑风 UI 改版与外卖匹配模块上线；下一步计划扩充季节性菜谱与多城市外卖连锁推荐。</p>
+                </section>
+              </div>
+              <aside class="case__toc" aria-labelledby="case-toc-tm">
+                <p class="case__toc-label" id="case-toc-tm" data-i18n="caseTocLabel">案例目录</p>
+                <button type="button" data-case-target="tm-problem" data-i18n="caseTocProblem">要解决什么问题</button>
+                <button type="button" data-case-target="tm-decisions" data-i18n="caseTocDecision">拆解与取舍</button>
+                <button type="button" data-case-target="tm-evidence" data-i18n="caseTocEvidence">界面与交付物</button>
+                <button type="button" data-case-target="tm-review" data-i18n="caseTocReview">验证与下一步</button>
+              </aside>
+            </div>
+            <a class="case__next" href="#project-kelai" data-tab-link="reviews"><span class="case__next-label" data-i18n="nextProject">下一个项目</span><span class="case__next-title" data-i18n="homeKelaiTitle">KeLai 客来 · 销售助手</span><span aria-hidden="true">→</span></a>
+          </article>
+        </div>
+
+        <div class="article-view" data-view-panel="article" hidden>
+          <a class="inline-link article__back" href="#essays" data-home-anchor data-essay-back><span aria-hidden="true">←</span><span data-i18n="backToEssays">返回思考随笔</span></a>
+          <div class="article__grid">
+            <article class="article" aria-labelledby="article-title">
+              <header class="article__head">
+                <h2 class="article__title" id="article-title" lang="zh-CN" tabindex="-1"></h2>
+                <p class="article__subtitle" id="article-subtitle" lang="zh-CN" hidden></p>
+                <p class="article__summary" id="article-summary" lang="zh-CN"></p>
+              </header>
+              <div class="article__body" id="article-body" lang="zh-CN"></div>
+              <footer class="article__foot">
+                <a class="inline-link article__back-list" href="#essays" data-home-anchor data-essay-back><span aria-hidden="true">←</span><span data-i18n="backToEssayList">返回文章列表</span></a>
+                <a class="article__next" id="article-next" href="#essays" data-tab-link="article" hidden><span class="article__next-label" data-i18n="nextArticle">下一篇</span><span class="article__next-title" id="article-next-title" lang="zh-CN"></span><span aria-hidden="true">→</span></a>
+              </footer>
+            </article>
+            <aside class="article__aside">
+              <details class="article__toc" open>
+                <summary id="article-toc-label"><span data-i18n="tocLabel">目录</span></summary>
+                <nav aria-labelledby="article-toc-label"><ol class="article__toc-list" id="article-toc"></ol></nav>
+              </details>
+            </aside>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="shell footer">
+    <span data-i18n="footer">ponyma · 个人空间</span>
+    <a class="inline-link" href="#top"><span data-i18n="backToTop">回到顶部</span><span aria-hidden="true">↑</span></a>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>三餐有谱 · 在家做饭 / 点外卖双模式（交互演示版）</title>
+    <style>
+      :root {
+        --bg: #f6f4ef; --surface: #fff; --subtle: #faf8f3; --border: #e6e2d8;
+        --ink: #1b241f; --ink-2: #4e5952; --muted: #7f8983;
+        --green: #1d5740; --green-soft: #eaf3ee; --amber: #b86614; --amber-soft: #fdf3e7;
+        --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
+      }
+      *, *::before, *::after { box-sizing: border-box; }
+      body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+      [hidden] { display: none !important; }
+      .shell { width: min(1100px, calc(100% - 32px)); margin: 0 auto; padding: 20px 0 42px; }
+      .header { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 14px; flex-wrap: wrap; }
+      .brand { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 700; }
+      .logo { width: 32px; height: 32px; border-radius: 50%; background: var(--green); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; }
+      .pill { padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); font-size: 11.5px; color: var(--ink-2); }
+      .summary-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 18px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); margin-bottom: 16px; flex-wrap: wrap; }
+      .stats { display: flex; gap: 22px; flex-wrap: wrap; align-items: baseline; }
+      .stat small { color: var(--muted); font-size: 12px; margin-right: 6px; }
+      .stat strong { font-size: 18px; color: var(--ink); }
+      .stat strong.green { color: var(--green); }
+      .nav-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+      .tabs { display: flex; gap: 18px; }
+      .tab { border: 0; background: transparent; padding: 6px 2px; font: inherit; font-size: 14px; font-weight: 600; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; }
+      .tab[aria-selected="true"] { color: var(--green); border-bottom-color: var(--green); }
+      .mode-seg { display: inline-flex; padding: 3px; border-radius: 999px; background: #eae6dc; gap: 2px; }
+      .mode-seg button { height: 30px; padding: 0 14px; border: 0; border-radius: 999px; background: transparent; color: var(--ink-2); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+      .mode-seg button[aria-pressed="true"] { background: var(--surface); color: var(--green); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+      .days { display: flex; gap: 6px; margin-bottom: 16px; overflow-x: auto; }
+      .day-btn { height: 32px; padding: 0 13px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--ink-2); font: inherit; font-size: 12.5px; cursor: pointer; white-space: nowrap; }
+      .day-btn[aria-pressed="true"] { background: var(--green); border-color: var(--green); color: #fff; font-weight: 600; }
+      .meals-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+      .meal-card { display: flex; flex-direction: column; padding: 18px; border: 1px solid var(--border); border-top: 3px solid var(--green); border-radius: 14px; background: var(--surface); }
+      .meal-card[data-slot="breakfast"] { border-top-color: var(--amber); }
+      .meal-card[data-slot="dinner"] { border-top-color: #8f3a25; }
+      .meal-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+      .meal-kicker { font-size: 12px; font-weight: 600; color: var(--green); }
+      .meal-card[data-slot="breakfast"] .meal-kicker { color: var(--amber); }
+      .meal-card[data-slot="dinner"] .meal-kicker { color: #8f3a25; }
+      .swap-btn { height: 26px; padding: 0 10px; border: 1px solid var(--border); border-radius: 999px; background: var(--subtle); color: var(--ink-2); font: inherit; font-size: 11.5px; cursor: pointer; }
+      .swap-btn:hover { border-color: var(--green); color: var(--green); }
+      .meal-card h3 { margin: 0 0 4px; font-size: 16px; }
+      .meal-sub { margin: 0 0 12px; font-size: 12px; color: var(--muted); }
+      .ing-list { list-style: none; margin: 0; padding: 0; border-top: 1px dashed var(--border); }
+      .ing-list li { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px dashed var(--border); font-size: 13px; }
+      .ing-list strong { color: var(--green); font-variant-numeric: tabular-nums; }
+      .takeout-box { padding: 12px; border-radius: 10px; background: var(--amber-soft); border: 1px solid #f0d7b5; font-size: 12.5px; line-height: 1.6; margin-top: 4px; }
+      .takeout-box strong { display: block; color: var(--amber); margin-bottom: 4px; }
+      .copy-row { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+      .copy-btn { height: 28px; padding: 0 10px; border: 1px solid var(--border); border-radius: 7px; background: var(--surface); color: var(--ink); font: inherit; font-size: 12px; cursor: pointer; }
+      .copy-btn:hover { border-color: var(--green); color: var(--green); }
+      details { margin-top: 12px; font-size: 12.5px; color: var(--ink-2); }
+      summary { cursor: pointer; color: var(--muted); font-weight: 500; }
+      .shop-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+      .shop-card { padding: 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+      .shop-card h3 { margin: 0 0 10px; font-size: 14px; color: var(--green); }
+      .shop-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 0; border-bottom: 1px solid #f2efe8; font-size: 13px; cursor: pointer; }
+      .shop-item.done { text-decoration: line-through; color: var(--muted); }
+      .toast { position: fixed; right: 20px; bottom: 20px; padding: 9px 14px; border-radius: 9px; background: var(--ink); color: #fff; font-size: 12.5px; }
+      @media (max-width: 820px) { .meals-grid, .shop-grid { grid-template-columns: 1fr; } }
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <header class="header">
+        <div class="brand"><span class="logo">餐</span>三餐有谱</div>
+        <span class="pill">交互演示版 · 支持「在家做饭 ↔ 点外卖」双模式与采购清单勾选</span>
+      </header>
+
+      <div class="summary-bar">
+        <div class="stats">
+          <span class="stat"><small>BMI</small><strong>24.2</strong></span>
+          <span class="stat"><small>日需能量</small><strong>2100–2300 kcal</strong></span>
+          <span class="stat"><small>匹配档位</small><strong class="green">2200 kcal 档</strong></span>
+        </div>
+        <span style="font-size:12px;color:var(--muted);">遵循《中国居民膳食指南(2022)》5 g 份量守恒</span>
+      </div>
+
+      <div class="nav-row">
+        <div class="tabs" role="tablist">
+          <button type="button" class="tab" data-view="today" aria-selected="true">今日三餐</button>
+          <button type="button" class="tab" data-view="shop" aria-selected="false">采购清单</button>
+        </div>
+        <div class="mode-seg" id="mode-seg">
+          <button type="button" data-mode="cook" aria-pressed="true">在家做饭</button>
+          <button type="button" data-mode="takeout" aria-pressed="false">点外卖</button>
+        </div>
+      </div>
+
+      <section data-pane="today">
+        <div class="days" id="days-bar"></div>
+        <div class="meals-grid" id="meals-grid"></div>
+      </section>
+
+      <section data-pane="shop" hidden>
+        <div class="shop-grid" id="shop-grid"></div>
+      </section>
+    </main>
+    <div class="toast" id="toast" hidden></div>
+
+    <script>
+      const DAYS = ["周一", "周二", "周三", "周四", "周五"];
+      const POOL = {
+        breakfast: [
+          { name: "黑米燕麦粥 + 煮鸡蛋 + 牛奶", time: "15 分钟 · 蛋类", sub: "黑米燕麦粥 · 水煮蛋 · 纯牛奶", ings: [["黑米", "35 g"], ["燕麦片", "30 g"], ["鸡蛋", "1 个"], ["纯牛奶", "200 ml"]], steps: "1. 黑米燕麦加清水小火煮 15 分钟；2. 鸡蛋冷水煮 8 分钟；3. 配温热纯牛奶。", toName: "全麦鸡蛋卷饼 + 无糖豆浆", toSearch: "全麦鸡蛋卷饼 无糖豆浆", toNote: "不加沙拉酱和脆饼，豆浆无糖" },
+          { name: "全麦鸡蛋软饼 + 热牛奶", time: "12 分钟 · 蛋类", sub: "平底锅全麦鸡蛋饼 · 温热牛奶", ings: [["全麦面粉", "45 g"], ["鸡蛋", "1 个"], ["小葱", "10 g"], ["纯牛奶", "200 ml"]], steps: "1. 全麦粉与鸡蛋加水调面糊；2. 平底锅少油两面煎熟；3. 搭配温热纯牛奶。", toName: "燕麦拿铁 + 茶叶蛋 + 玉米", toSearch: "鲜煮玉米 茶叶蛋 燕麦拿铁", toNote: "拿铁不额外加糖浆" },
+        ],
+        lunch: [
+          { name: "番茄烩瘦牛肉紫薯套餐", time: "26 分钟 · 瘦畜肉", sub: "燕麦米饭 · 蒸紫薯 · 番茄烩牛肉 · 蒜蓉菠菜", ings: [["燕麦米饭", "110 g"], ["紫薯", "75 g"], ["瘦牛肉片", "70 g"], ["番茄 + 菠菜", "225 g"]], steps: "1. 紫薯与燕麦米同蒸；2. 番茄炒出汁下腌制瘦牛肉片焖 3 分钟；3. 菠菜焯水蒜蓉快炒。", toName: "番茄牛肉杂粮饭（减脂餐）", toSearch: "番茄牛肉 杂粮饭 轻食", toNote: "米饭半份换杂粮，少油少盐，汤汁分装" },
+          { name: "黑椒芦笋鸡胸全麦面", time: "20 分钟 · 去皮禽肉", sub: "全麦拌面 · 嫩煎鸡胸 · 炒芦笋 · 圣女果", ings: [["全麦面条(干)", "95 g"], ["鸡胸肉", "80 g"], ["芦笋", "120 g"], ["圣女果", "80 g"]], steps: "1. 全麦面煮熟过凉；2. 鸡胸切片黑椒少油快煎；3. 芦笋快炒与面拌匀。", toName: "香煎鸡胸肉荞麦面 / 轻食碗", toSearch: "鸡胸肉 荞麦面 能量碗", toNote: "酱汁单独分装，鸡胸不要油炸" },
+        ],
+        dinner: [
+          { name: "清蒸鲈鱼 + 蒜蓉油菜", time: "22 分钟 · 鱼/水产", sub: "藜麦杂粮饭 · 清蒸鲈鱼 · 清炒油菜", ings: [["大米 + 藜麦", "100 g"], ["鲈鱼肉", "85 g"], ["油菜", "150 g"], ["橄榄油", "10 g"]], steps: "1. 鲈鱼姜葱蒸 8 分钟淋蒸鱼豉油；2. 油菜少油大火快炒；3. 配藜麦杂粮饭。", toName: "清蒸巴沙鱼/龙利鱼配时蔬饭", toSearch: "清蒸鱼 龙利鱼 时蔬 杂粮饭", toNote: "清蒸或水煮做法，不要重油麻辣汤底" },
+          { name: "黄瓜口蘑炒鸡丁 + 蒸南瓜", time: "22 分钟 · 去皮禽肉", sub: "杂粮饭 · 蒸贝贝南瓜 · 口蘑炒鸡丁", ings: [["杂粮米", "85 g"], ["贝贝南瓜", "90 g"], ["鸡胸丁", "75 g"], ["黄瓜 + 口蘑", "180 g"]], steps: "1. 南瓜切块上锅蒸 12 分钟；2. 鸡丁与口蘑大火快炒至断生；3. 加入黄瓜丁翻炒出锅。", toName: "蘑菇鸡丁盖饭（少油版）", toSearch: "口蘑鸡丁 轻食 杂粮饭", toNote: "少油少盐，青菜多放，不要甜面酱" },
+        ],
+      };
+
+      const SHOP = [
+        { g: "粮油与主食", items: [["燕麦片", "210 g"], ["黑米 / 藜麦", "320 g"], ["全麦面条", "285 g"], ["紫薯 / 贝贝南瓜", "550 g"]] },
+        { g: "肉蛋与水产", items: [["鲜鲈鱼 / 龙利鱼", "425 g"], ["去皮鸡胸肉", "460 g"], ["瘦牛肉片", "210 g"], ["鸡蛋", "7 个"]] },
+        { g: "蔬菜与水果", items: [["菠菜 / 油菜", "850 g"], ["番茄 / 圣女果", "620 g"], ["芦笋 / 口蘑 / 黄瓜", "700 g"]] },
+        { g: "奶豆与调味", items: [["纯牛奶", "1.4 L"], ["橄榄油", "100 ml"], ["蒸鱼豉油 / 黑胡椒", "适量"]] },
+      ];
+
+      let activeDay = 0;
+      let mode = "cook";
+      let view = "today";
+      const pickIdx = { breakfast: [0,1,0,1,0], lunch: [0,1,0,1,0], dinner: [0,1,0,1,0] };
+      const checked = new Set();
+      let toastTimer = null;
+
+      function toast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.hidden = false;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => (el.hidden = true), 2000);
+      }
+
+      async function copyStr(s, label) {
+        try { await navigator.clipboard.writeText(s); toast(label); }
+        catch { toast(label + "：" + s); }
+      }
+
+      function render() {
+        document.querySelectorAll("[data-view]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.view === view)));
+        document.querySelectorAll("[data-pane]").forEach((p) => (p.hidden = p.dataset.pane !== view));
+        document.querySelectorAll("#mode-seg button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
+
+        const dbar = document.getElementById("days-bar");
+        dbar.innerHTML = DAYS.map((d, i) => `<button type="button" class="day-btn" data-d="${i}" aria-pressed="${i === activeDay}">${d}</button>`).join("");
+        dbar.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { activeDay = Number(b.dataset.d); render(); }));
+
+        const slotNames = { breakfast: "早餐", lunch: "午餐", dinner: "晚餐" };
+        const grid = document.getElementById("meals-grid");
+        grid.innerHTML = ["breakfast", "lunch", "dinner"]
+          .map((slot) => {
+            const idx = pickIdx[slot][activeDay];
+            const m = POOL[slot][idx];
+            return `
+            <article class="meal-card" data-slot="${slot}">
+              <div class="meal-top">
+                <span class="meal-kicker">${slotNames[slot]} · ${m.time}</span>
+                <button type="button" class="swap-btn" data-swap="${slot}">换一份</button>
+              </div>
+              <h3>${mode === "cook" ? m.name : m.toName}</h3>
+              <p class="meal-sub">${mode === "cook" ? m.sub : "美团 / 饿了么常见可搜等价营养外卖"}</p>
+              ${
+                mode === "cook"
+                  ? `<ul class="ing-list">${m.ings.map(([k, v]) => `<li><span>${k}</span><strong>${v}</strong></li>`).join("")}</ul>
+                     <details><summary>展开做法步骤（3 步）</summary><p style="margin:6px 0 0;line-height:1.6;">${m.steps}</p></details>`
+                  : `<div class="takeout-box">
+                       <strong>外卖平台直接搜：${m.toSearch}</strong>
+                       建议下单备注：${m.toNote}
+                       <div class="copy-row">
+                         <button type="button" class="copy-btn" data-copy="${m.toSearch}" data-lbl="已复制外卖搜索词">复制搜索词</button>
+                         <button type="button" class="copy-btn" data-copy="${m.toNote}" data-lbl="已复制下单备注">复制下单备注</button>
+                       </div>
+                     </div>`
+              }
+            </article>`;
+          })
+          .join("");
+
+        grid.querySelectorAll("[data-swap]").forEach((b) =>
+          b.addEventListener("click", () => {
+            const sl = b.dataset.swap;
+            pickIdx[sl][activeDay] = (pickIdx[sl][activeDay] + 1) % POOL[sl].length;
+            render();
+            toast(`已替换${DAYS[activeDay]}${slotNames[sl]}，营养档位保持守恒`);
+          })
+        );
+        grid.querySelectorAll("[data-copy]").forEach((b) =>
+          b.addEventListener("click", () => copyStr(b.dataset.copy, b.dataset.lbl))
+        );
+
+        const sgrid = document.getElementById("shop-grid");
+        sgrid.innerHTML = SHOP.map(
+          (g) => `
+          <div class="shop-card">
+            <h3>${g.g}</h3>
+            ${g.items
+              .map(([k, v]) => {
+                const key = `${g.g}-${k}`;
+                const isDone = checked.has(key);
+                return `<label class="shop-item ${isDone ? "done" : ""}"><span><input type="checkbox" data-chk="${key}" ${isDone ? "checked" : ""} /> ${k}</span><strong>${v}</strong></label>`;
+              })
+              .join("")}
+          </div>`
+        ).join("");
+        sgrid.querySelectorAll("[data-chk]").forEach((cb) =>
+          cb.addEventListener("change", () => {
+            if (cb.checked) checked.add(cb.dataset.chk);
+            else checked.delete(cb.dataset.chk);
+            render();
+          })
+        );
+      }
+
+      document.querySelectorAll("[data-view]").forEach((b) => b.addEventListener("click", () => { view = b.dataset.view; render(); }));
+      document.querySelectorAll("#mode-seg button").forEach((b) => b.addEventListener("click", () => { mode = b.dataset.mode; render(); }));
+      render();
+    </script>
+  </body>
+</html>

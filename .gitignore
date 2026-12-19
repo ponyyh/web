@@ -1,0 +1,33 @@
+# macOS & Editor
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Secrets & local config
+.env
+.env.*
+config.js
+.notion_token
+
+# Local databases & runtime data
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Python & Node caches
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+node_modules/
+npm-debug.log*
+
+# Local preview runtime
+.local-preview/
