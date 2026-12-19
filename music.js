@@ -26,6 +26,8 @@
 
   const currentLanguage = () => (document.documentElement.lang === 'en' ? 'en' : 'zh-CN');
   let phase = 'idle';
+  let userPaused = false;
+  let unlockArmed = false;
 
   audio.volume = 0.25;
   audio.loop = false;
@@ -46,19 +48,49 @@
     render();
   }
 
-  function start() {
+  function disarmFirstGestureUnlock() {
+    if (!unlockArmed) return;
+    unlockArmed = false;
+    window.removeEventListener('pointerdown', onFirstGesture, true);
+    window.removeEventListener('keydown', onFirstGesture, true);
+  }
+
+  function onFirstGesture(event) {
+    disarmFirstGestureUnlock();
+    if (userPaused || !audio.paused) return;
+    if (event.target && toggle.contains(event.target)) return;
+    if (audio.error) audio.load();
+    start(false);
+  }
+
+  function armFirstGestureUnlock() {
+    if (unlockArmed || userPaused) return;
+    unlockArmed = true;
+    window.addEventListener('pointerdown', onFirstGesture, { capture: true, passive: true });
+    window.addEventListener('keydown', onFirstGesture, { capture: true, passive: true });
+  }
+
+  function start(fromAutoplay = false) {
     setPhase('loading');
     const attempt = audio.play();
     if (attempt && typeof attempt.catch === 'function') {
       attempt.catch(error => {
-        if (error && error.name === 'NotAllowedError') setPhase('blocked');
-        else if (error && error.name === 'AbortError') setPhase(audio.paused ? 'idle' : 'playing');
-        else setPhase('error');
+        if (error && error.name === 'NotAllowedError') {
+          setPhase('blocked');
+          if (fromAutoplay) armFirstGestureUnlock();
+        } else if (error && error.name === 'AbortError') {
+          setPhase(audio.paused ? 'idle' : 'playing');
+        } else {
+          setPhase('error');
+        }
       });
     }
   }
 
-  audio.addEventListener('playing', () => setPhase('playing'));
+  audio.addEventListener('playing', () => {
+    disarmFirstGestureUnlock();
+    setPhase('playing');
+  });
   audio.addEventListener('pause', () => {
     if (!audio.ended && phase !== 'error' && phase !== 'blocked') setPhase('paused');
   });
@@ -69,15 +101,19 @@
   audio.addEventListener('error', () => setPhase('error'));
 
   toggle.addEventListener('click', () => {
+    disarmFirstGestureUnlock();
     if (!audio.paused) {
+      userPaused = true;
       audio.pause();
       return;
     }
+    userPaused = false;
     if (audio.error) audio.load();
-    start();
+    start(false);
   });
 
-  // 语言切换只重绘文案，不碰播放状态；默认静音不自动播放，仅在访客手动点击时播放
+  // 语言切换只重绘文案，不碰播放状态；页面加载后自动尝试播放，若被浏览器策略拦截则在首次点击/按键时自动启动
   document.addEventListener('pagelanguage', render);
   render();
+  start(true);
 })();
